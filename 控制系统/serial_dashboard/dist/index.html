@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="读取小高速 ESP32-S3 的两路遥控输入和四路电调输出。">
+  <title>油门监视 · 小高速</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.mjs" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>小高速</div>
+      <span class="serial-settings">USB 串口 <span aria-hidden="true">·</span> 115200 / 8N1</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">油门监视</h1>
+        <p>对照遥控接收信号和四只电调的输出指令。</p>
+      </div>
+      <button id="connection-button" type="button">连接 ESP32</button>
+    </section>
+
+    <div class="connection-summary">
+      <div class="connection-copy">
+        <span id="connection-status" class="status" data-state="idle" role="status">未连接</span>
+        <p id="connection-message">连接后，在浏览器列表里选择 CP210x 串口。</p>
+      </div>
+      <dl class="connection-details">
+        <div><dt>模式</dt><dd id="mode">—</dd></div>
+        <div><dt>最近更新</dt><dd id="updated-at">—</dd></div>
+      </dl>
+    </div>
+
+    <section class="channel-section" aria-labelledby="inputs-title">
+      <div class="section-header">
+        <h2 id="inputs-title">遥控输入</h2>
+        <p>接收机 → ESP32</p>
+      </div>
+      <div id="input-cards" class="channel-grid"></div>
+    </section>
+
+    <section class="channel-section" aria-labelledby="outputs-title">
+      <div class="section-header">
+        <h2 id="outputs-title">电调输出</h2>
+        <p>ESP32 → 四只电调</p>
+      </div>
+      <div id="output-cards" class="channel-grid"></div>
+    </section>
+
+    <p class="footnote">油门百分比按 1250 / 1500 / 1750 µs 换算，对应 −100% / 0% / +100%。读数反映控制指令。</p>
+  </main>
+
+  <template id="channel-template">
+    <article class="channel-card" data-signal="waiting">
+      <div class="channel-heading">
+        <div class="channel-name"><h3></h3><span class="channel-pin"></span></div>
+        <span class="throttle-value">等待数据</span>
+      </div>
+      <div class="meter" aria-hidden="true"><span class="meter-fill"></span></div>
+      <div class="meter-scale" aria-hidden="true"><span>后向</span><span>中位</span><span>前向</span></div>
+      <dl class="metrics">
+        <div><dt>脉宽</dt><dd data-metric="width">—</dd></div>
+        <div><dt>PWM 占空比</dt><dd data-metric="duty">—</dd></div>
+        <div><dt>频率</dt><dd data-metric="frequency">—</dd></div>
+      </dl>
+    </article>
+  </template>
+</body>
+</html>

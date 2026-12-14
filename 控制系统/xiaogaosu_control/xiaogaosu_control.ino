@@ -1,5 +1,5 @@
 /*
- * 小高速 ESP32-S3 底盘控制固件 FW=SIMPLE-0.4
+ * 小高速 ESP32-S3 底盘控制固件 FW=SIMPLE-0.5
  * 与 控制系统/esp32_control_simple/src/main.cpp 源码同步，供 Arduino IDE 编译与 Jetson 联调。
  *
  * Arduino IDE 配置（Arduino-ESP32 2.0.17）：
@@ -15,275 +15,392 @@
  * - CH2（GPIO15）原样转发至左侧 GPIO4（左前）、GPIO5（左后）。
  * - CH4（GPIO16）原样转发至右侧 GPIO6（右前）、GPIO7（右后）。
  *
+ * - GPIO4～7 各使用一个独立 RMT 发送通道。
+ *
  * Jetson 串口格式与调试命令（115200 波特率）：
- * - 只读状态无需发送命令；上电后约每 300 ms 输出一行：
+ * - 只读状态无需发送命令；上电后约每 300 ms 输出两行：
  *   MODE=PASS|FIX | CH2=<us|NO_PULSE> CH4=<us|NO_PULSE> | OUT_L=<us> OUT_R=<us>
+ * - PWM 行显示 IN_CH2、IN_CH4 与 OUT_LF/LR/RF/RR 各路脉宽、占空比、频率。
+ *   输出周期按各独立通道的提交间隔计算。超过 100 ms 未更新显示 NO_PULSE。
  * - 支持串口命令：HELP | FIX <1100-1900> | FIX L|R <1100-1900> | STOP
  *   （FIX 限时 5 秒，约 71 Hz，结束后自动发 1500 us 回中并恢复 PASS 模式）
  */
 
 #include <Arduino.h>
 #include <driver/rmt.h>
+#include <driver/uart.h>
 #include <esp_timer.h>
 #include <ctype.h>
+#include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 namespace {
 
-constexpr int64_t kMinPulseUs = 800;
-constexpr int64_t kMaxPulseUs = 2200;
-constexpr int64_t kPulseTimeoutUs = 100000;  // 100 ms 无有效脉冲显示 NO_PULSE。
+constexpr uint16_t kMinPulseUs = 800;
+constexpr uint16_t kMaxPulseUs = 2200;
+constexpr int64_t kPulseTimeoutUs = 100000;
 constexpr uint32_t kReportIntervalMs = 300;
-constexpr uint32_t kFixPeriodMs = 14;        // FIX 模式按约 71 Hz（14 ms）发送脉宽。
-constexpr uint32_t kFixTimeoutMs = 5000;     // FIX 单次定脉宽测试限时 5 秒。
+constexpr uint32_t kFixPeriodMs = 14;
+constexpr uint32_t kFixTimeoutMs = 5000;
 constexpr uint16_t kFixMinUs = 1100;
 constexpr uint16_t kFixMaxUs = 1900;
 constexpr uint16_t kNeutralUs = 1500;
+constexpr size_t kSerialRxPerLoop = 32;
+constexpr size_t kSerialTxPerLoop = 48;
 
-struct Side {
-    Side(gpio_num_t input, gpio_num_t front, gpio_num_t rear, rmt_channel_t output)
-        : input(input), front(front), rear(rear), output(output) {}
+enum SideIndex : uint8_t { Left, Right };
+enum class Mode : uint8_t { Pass, Fix, Neutral };
 
-    gpio_num_t input;
-    gpio_num_t front;
-    gpio_num_t rear;
-    rmt_channel_t output;
-    int64_t riseUs = 0;
-    bool waitingForFall = false;
-    uint16_t pendingPulseUs = 0;
-    uint16_t lastWidthUs = 0;
-    int64_t lastValidAtUs = 0;
-    uint16_t lastOutUs = 0;
+struct Signal {
+    uint16_t widthUs = 0;
+    uint32_t periodUs = 0;
+    int64_t atUs = 0;
+};
+
+struct ReceiverInput {
+    explicit ReceiverInput(gpio_num_t gpio) : pin(gpio) {}
+
+    gpio_num_t pin;
+    int64_t riseAtUs = 0;
+    uint32_t periodUs = 0;
+    bool awaitingFall = false;
+    Signal latest;
+};
+
+struct MotorOutput {
+    MotorOutput(gpio_num_t gpio, rmt_channel_t txChannel, SideIndex sideIndex)
+        : pin(gpio), channel(txChannel), side(sideIndex) {}
+
+    gpio_num_t pin;
+    rmt_channel_t channel;
+    SideIndex side;
+    int64_t lastInputAtUs = 0;
+    Signal latest;
     rmt_item32_t pulse{};
 };
 
-// The receiver has already mixed throttle and steering into left/right commands.
-// CH2 drives both left ESCs; CH4 drives both right ESCs without remixing.
-Side sides[] = {
-    {GPIO_NUM_15, GPIO_NUM_4, GPIO_NUM_5, RMT_CHANNEL_0},
-    {GPIO_NUM_16, GPIO_NUM_6, GPIO_NUM_7, RMT_CHANNEL_1},
+ReceiverInput receivers[] = {ReceiverInput(GPIO_NUM_15), ReceiverInput(GPIO_NUM_16)};
+MotorOutput motors[] = {
+    {GPIO_NUM_4, RMT_CHANNEL_0, Left},
+    {GPIO_NUM_5, RMT_CHANNEL_1, Left},
+    {GPIO_NUM_6, RMT_CHANNEL_2, Right},
+    {GPIO_NUM_7, RMT_CHANNEL_3, Right},
 };
-portMUX_TYPE pulseLock = portMUX_INITIALIZER_UNLOCKED;
+constexpr size_t kMotorCount = sizeof(motors) / sizeof(motors[0]);
+constexpr uint8_t kAllMotors = (1U << kMotorCount) - 1U;
 
-bool fixActive = false;
-uint16_t fixTargetUs[2] = {kNeutralUs, kNeutralUs};
+portMUX_TYPE inputLock = portMUX_INITIALIZER_UNLOCKED;
+Mode mode = Mode::Pass;
+uint8_t pendingMotorMask = 0;
+uint16_t fixWidthUs[] = {kNeutralUs, kNeutralUs};
 uint32_t fixStartedAtMs = 0;
-uint32_t lastFixSentAtMs = 0;
-uint32_t lastReportAtMs = 0;
+uint32_t lastFixFrameMs = 0;
+uint32_t lastReportMs = 0;
+int64_t passAfterUs = 0;
+bool stoppedByCommand = false;
+
 char commandBuffer[64]{};
-uint8_t commandLength = 0;
+size_t commandLength = 0;
+bool discardCommand = false;
+char serialOutput[512]{};
+size_t serialLength = 0;
+size_t serialSent = 0;
+
+#if ARDUINO_USB_CDC_ON_BOOT
+HardwareSerial &controlSerial = Serial0;
+#else
+HardwareSerial &controlSerial = Serial;
+#endif
+
+void queueSerial(const char *format, ...) {
+    const size_t available = sizeof(serialOutput) - serialLength;
+    va_list args;
+    va_start(args, format);
+    const int length = vsnprintf(serialOutput + serialLength, available, format, args);
+    va_end(args);
+    if (length > 0 && static_cast<size_t>(length) < available) {
+        serialLength += length;
+    }
+}
+
+void drainSerial() {
+    if (serialSent == serialLength) {
+        return;
+    }
+    const size_t length = min(kSerialTxPerLoop, serialLength - serialSent);
+    // Direct FIFO writes return immediately, including when the UART is busy.
+    const int written = uart_tx_chars(UART_NUM_0, serialOutput + serialSent, length);
+    if (written > 0) {
+        serialSent += static_cast<size_t>(written);
+        if (serialSent == serialLength) {
+            serialSent = 0;
+            serialLength = 0;
+        }
+    }
+}
 
 void IRAM_ATTR capturePulse(void *argument) {
-    auto &side = *static_cast<Side *>(argument);
+    auto &input = *static_cast<ReceiverInput *>(argument);
     const int64_t nowUs = esp_timer_get_time();
-    if (gpio_get_level(side.input)) {
-        side.riseUs = nowUs;
-        side.waitingForFall = true;
+    if (gpio_get_level(input.pin)) {
+        const int64_t period = nowUs - input.riseAtUs;
+        input.periodUs = input.riseAtUs > 0 && period < kPulseTimeoutUs
+            ? static_cast<uint32_t>(period) : 0;
+        input.riseAtUs = nowUs;
+        input.awaitingFall = true;
         return;
     }
-    if (!side.waitingForFall) {
-        return;
-    }
-
-    side.waitingForFall = false;
-    const int64_t widthUs = nowUs - side.riseUs;
-    if (widthUs < kMinPulseUs || widthUs > kMaxPulseUs) {
+    if (!input.awaitingFall) {
         return;
     }
 
-    portENTER_CRITICAL_ISR(&pulseLock);
-    side.pendingPulseUs = static_cast<uint16_t>(widthUs);
-    side.lastWidthUs = static_cast<uint16_t>(widthUs);
-    side.lastValidAtUs = nowUs;
-    portEXIT_CRITICAL_ISR(&pulseLock);
+    input.awaitingFall = false;
+    const int64_t width = nowUs - input.riseAtUs;
+    if (width < kMinPulseUs || width > kMaxPulseUs) {
+        return;
+    }
+
+    portENTER_CRITICAL_ISR(&inputLock);
+    input.latest.widthUs = static_cast<uint16_t>(width);
+    input.latest.periodUs = input.periodUs;
+    input.latest.atUs = nowUs;
+    portEXIT_CRITICAL_ISR(&inputLock);
 }
 
-void sendSidePulse(Side &side, uint16_t widthUs) {
-    ESP_ERROR_CHECK(rmt_wait_tx_done(side.output, portMAX_DELAY));
-    side.pulse.duration0 = widthUs;
-    ESP_ERROR_CHECK(rmt_write_items(side.output, &side.pulse, 1, false));
-    side.lastOutUs = widthUs;
+bool fresh(const Signal &signal, int64_t nowUs) {
+    return signal.atUs > 0 && nowUs - signal.atUs < kPulseTimeoutUs;
 }
 
-void stopFixAndNeutral() {
-    fixActive = false;
-    sendSidePulse(sides[0], kNeutralUs);
-    sendSidePulse(sides[1], kNeutralUs);
-    // 丢弃测试期间累积的待转发脉冲，恢复透传。
-    portENTER_CRITICAL(&pulseLock);
-    sides[0].pendingPulseUs = 0;
-    sides[1].pendingPulseUs = 0;
-    portEXIT_CRITICAL(&pulseLock);
+bool trySend(MotorOutput &motor, uint16_t widthUs) {
+    if (rmt_wait_tx_done(motor.channel, 0) != ESP_OK) {
+        return false;
+    }
+    motor.pulse.duration0 = widthUs;
+    const int64_t nowUs = esp_timer_get_time();
+    ESP_ERROR_CHECK(rmt_write_items(motor.channel, &motor.pulse, 1, false));
+    motor.latest.periodUs = fresh(motor.latest, nowUs)
+        ? static_cast<uint32_t>(nowUs - motor.latest.atUs) : 0;
+    motor.latest.widthUs = widthUs;
+    motor.latest.atUs = nowUs;
+    return true;
 }
 
-void handleCommand(char *line, uint32_t nowMs) {
-    char cmd[12]{};
-    char arg1[12]{};
-    long val = 0;
-    if (sscanf(line, "%11s", cmd) != 1) {
-        return;
+void beginNeutral(bool requested) {
+    if (mode != Mode::Neutral) {
+        mode = Mode::Neutral;
+        pendingMotorMask = kAllMotors;
+        stoppedByCommand = requested;
     }
-    for (char *p = cmd; *p; ++p) {
-        *p = static_cast<char>(toupper(*p));
-    }
+}
 
-    if (strcmp(cmd, "HELP") == 0) {
-        Serial.println("CMD: HELP | FIX <1100-1900> | FIX L|R <1100-1900> | STOP");
-        return;
-    }
-    if (strcmp(cmd, "STOP") == 0) {
-        stopFixAndNeutral();
-        Serial.println("STOPPED: sent 1500 us and returned to PASS mode");
-        return;
-    }
-    if (strcmp(cmd, "FIX") != 0) {
-        Serial.println("Unknown cmd; type HELP");
-        return;
-    }
+void beginFix(uint16_t leftUs, uint16_t rightUs, uint32_t nowMs) {
+    fixWidthUs[Left] = leftUs;
+    fixWidthUs[Right] = rightUs;
+    fixStartedAtMs = nowMs;
+    lastFixFrameMs = nowMs;
+    pendingMotorMask = kAllMotors;
+    mode = Mode::Fix;
+}
 
-    if (sscanf(line, "%*s %ld", &val) == 1) {
-        if (val < kFixMinUs || val > kFixMaxUs) {
-            Serial.printf("FIX pulse must be %u-%u us\n", kFixMinUs, kFixMaxUs);
-            return;
-        }
-        fixTargetUs[0] = static_cast<uint16_t>(val);
-        fixTargetUs[1] = static_cast<uint16_t>(val);
-        fixActive = true;
-        fixStartedAtMs = nowMs;
-        lastFixSentAtMs = 0;
-        Serial.printf("FIX BOTH=%ld us for 5 s\n", val);
-        return;
-    }
-
-    if (sscanf(line, "%*s %11s %ld", arg1, &val) == 2 && val >= kFixMinUs && val <= kFixMaxUs) {
-        const char sideChar = static_cast<char>(toupper(arg1[0]));
-        if (arg1[1] == '\0' && (sideChar == 'L' || sideChar == 'R')) {
-            fixTargetUs[0] = (sideChar == 'L') ? static_cast<uint16_t>(val) : kNeutralUs;
-            fixTargetUs[1] = (sideChar == 'R') ? static_cast<uint16_t>(val) : kNeutralUs;
-            fixActive = true;
-            fixStartedAtMs = nowMs;
-            lastFixSentAtMs = 0;
-            Serial.printf("FIX %c=%ld us (other=1500 us) for 5 s\n", sideChar, val);
-            return;
+void updateOutputs(const Signal *inputs, uint32_t nowMs, int64_t nowUs) {
+    if (mode == Mode::Fix) {
+        if (nowMs - fixStartedAtMs >= kFixTimeoutMs) {
+            beginNeutral(false);
+        } else if (nowMs - lastFixFrameMs >= kFixPeriodMs) {
+            lastFixFrameMs = nowMs;
+            pendingMotorMask = kAllMotors;
         }
     }
 
-    Serial.println("Usage: FIX <1100-1900> | FIX L|R <1100-1900>");
+    for (size_t index = 0; index < kMotorCount; ++index) {
+        MotorOutput &motor = motors[index];
+        if (mode == Mode::Pass) {
+            const Signal &input = inputs[motor.side];
+            if (input.atUs > passAfterUs && input.atUs > motor.lastInputAtUs &&
+                fresh(input, nowUs) && trySend(motor, input.widthUs)) {
+                motor.lastInputAtUs = input.atUs;
+            }
+            continue;
+        }
+
+        const uint8_t motorBit = 1U << index;
+        const uint16_t widthUs = mode == Mode::Fix ? fixWidthUs[motor.side] : kNeutralUs;
+        if ((pendingMotorMask & motorBit) != 0 && trySend(motor, widthUs)) {
+            pendingMotorMask &= ~motorBit;
+        }
+    }
+
+    if (mode == Mode::Neutral && pendingMotorMask == 0) {
+        passAfterUs = esp_timer_get_time();
+        mode = Mode::Pass;
+        queueSerial(stoppedByCommand ? "STOPPED: sent 1500 us and returned to PASS mode\n"
+                                    : "FIX ended; returned to PASS mode\n");
+    }
 }
 
-void processSerialCommands(uint32_t nowMs) {
-    while (Serial.available() > 0) {
-        const char c = static_cast<char>(Serial.read());
-        if (c == '\r' || c == '\n') {
-            if (commandLength > 0) {
+bool parseWidth(const char *argument, uint16_t &widthUs) {
+    char *end = nullptr;
+    const long value = strtol(argument, &end, 10);
+    if (end == argument || *end != '\0' || value < kFixMinUs || value > kFixMaxUs) {
+        return false;
+    }
+    widthUs = static_cast<uint16_t>(value);
+    return true;
+}
+
+void handleCommand(const char *line, uint32_t nowMs) {
+    char command[12]{};
+    char first[12]{};
+    char second[12]{};
+    char extra[2]{};
+    const int fields = sscanf(line, "%11s %11s %11s %1s", command, first, second, extra);
+    if (fields < 1) {
+        return;
+    }
+    for (char *letter = command; *letter; ++letter) {
+        *letter = static_cast<char>(toupper(static_cast<unsigned char>(*letter)));
+    }
+    if (strcmp(command, "HELP") == 0) {
+        queueSerial("CMD: HELP | FIX <1100-1900> | FIX L|R <1100-1900> | STOP\n");
+        return;
+    }
+    if (strcmp(command, "STOP") == 0) {
+        beginNeutral(true);
+        return;
+    }
+    if (strcmp(command, "FIX") != 0) {
+        queueSerial("Unknown cmd; type HELP\n");
+        return;
+    }
+    if (mode == Mode::Neutral) {
+        queueSerial("Wait for PASS before starting FIX\n");
+        return;
+    }
+
+    uint16_t widthUs = 0;
+    if (fields == 2 && parseWidth(first, widthUs)) {
+        beginFix(widthUs, widthUs, nowMs);
+        queueSerial("FIX BOTH=%u us for 5 s\n", static_cast<unsigned>(widthUs));
+        return;
+    }
+    const int side = toupper(static_cast<unsigned char>(first[0]));
+    if (fields == 3 && first[1] == '\0' && (side == 'L' || side == 'R') &&
+        parseWidth(second, widthUs)) {
+        beginFix(side == 'L' ? widthUs : kNeutralUs, side == 'R' ? widthUs : kNeutralUs, nowMs);
+        queueSerial("FIX %c=%u us (other=1500 us) for 5 s\n", side, static_cast<unsigned>(widthUs));
+        return;
+    }
+    queueSerial("Usage: FIX <1100-1900> | FIX L|R <1100-1900>\n");
+}
+
+void readSerial(uint32_t nowMs) {
+    for (size_t count = 0; count < kSerialRxPerLoop && controlSerial.available() > 0; ++count) {
+        const int byte = controlSerial.read();
+        if (byte == '\r' || byte == '\n') {
+            if (commandLength != 0 && !discardCommand) {
                 commandBuffer[commandLength] = '\0';
                 handleCommand(commandBuffer, nowMs);
-                commandLength = 0;
             }
-        } else if (commandLength < sizeof(commandBuffer) - 1) {
-            commandBuffer[commandLength++] = c;
-        } else {
             commandLength = 0;
-            Serial.println("Command too long");
+            discardCommand = false;
+        } else if (!discardCommand) {
+            if (commandLength == sizeof(commandBuffer) - 1 || byte < ' ' || byte > '~') {
+                discardCommand = true;
+                queueSerial("Invalid or overlong command\n");
+            } else {
+                commandBuffer[commandLength++] = static_cast<char>(byte);
+            }
         }
     }
 }
 
-void printStatus(uint32_t nowMs, int64_t nowUs) {
-    if (nowMs - lastReportAtMs < kReportIntervalMs) {
+void formatPwm(char *buffer, size_t length, const Signal &signal, int64_t nowUs) {
+    if (!fresh(signal, nowUs)) {
+        snprintf(buffer, length, "NO_PULSE");
         return;
     }
-    lastReportAtMs = nowMs;
-
-    uint16_t ch2Width = 0;
-    uint16_t ch4Width = 0;
-    int64_t ch2At = 0;
-    int64_t ch4At = 0;
-
-    portENTER_CRITICAL(&pulseLock);
-    ch2Width = sides[0].lastWidthUs;
-    ch2At = sides[0].lastValidAtUs;
-    ch4Width = sides[1].lastWidthUs;
-    ch4At = sides[1].lastValidAtUs;
-    portEXIT_CRITICAL(&pulseLock);
-
-    const bool ch2Valid = ch2At > 0 && (nowUs - ch2At) < kPulseTimeoutUs;
-    const bool ch4Valid = ch4At > 0 && (nowUs - ch4At) < kPulseTimeoutUs;
-
-    Serial.printf("MODE=%s | CH2=", fixActive ? "FIX" : "PASS");
-    if (ch2Valid) {
-        Serial.printf("%u", ch2Width);
-    } else {
-        Serial.print("NO_PULSE");
+    if (signal.periodUs <= signal.widthUs) {
+        snprintf(buffer, length, "%uus/--/--", static_cast<unsigned>(signal.widthUs));
+        return;
     }
-    Serial.print(" CH4=");
-    if (ch4Valid) {
-        Serial.printf("%u", ch4Width);
-    } else {
-        Serial.print("NO_PULSE");
+
+    const unsigned period = signal.periodUs;
+    const unsigned duty = (signal.widthUs * 10000U + period / 2) / period;
+    const unsigned frequency = (100000000U + period / 2) / period;
+    snprintf(buffer, length, "%uus/%u.%02u%%/%u.%02uHz",
+             static_cast<unsigned>(signal.widthUs), duty / 100, duty % 100,
+             frequency / 100, frequency % 100);
+}
+
+void reportStatus(const Signal *inputs, uint32_t nowMs, int64_t nowUs) {
+    if (nowMs - lastReportMs < kReportIntervalMs) {
+        return;
     }
-    Serial.printf(" | OUT_L=%u OUT_R=%u\n", sides[0].lastOutUs, sides[1].lastOutUs);
+    lastReportMs = nowMs;
+    if (serialLength != 0) {
+        return;
+    }
+
+    char inputWidths[2][12]{};
+    char pwm[2 + kMotorCount][40]{};
+    for (size_t index = 0; index < 2; ++index) {
+        if (fresh(inputs[index], nowUs)) {
+            snprintf(inputWidths[index], sizeof(inputWidths[index]), "%u",
+                     static_cast<unsigned>(inputs[index].widthUs));
+        } else {
+            strcpy(inputWidths[index], "NO_PULSE");
+        }
+        formatPwm(pwm[index], sizeof(pwm[index]), inputs[index], nowUs);
+    }
+    for (size_t index = 0; index < kMotorCount; ++index) {
+        formatPwm(pwm[index + 2], sizeof(pwm[index + 2]), motors[index].latest, nowUs);
+    }
+
+    // Keep the existing Jetson summary format. The next line carries per-GPIO metrics.
+    queueSerial("MODE=%s | CH2=%s CH4=%s | OUT_L=%u OUT_R=%u\n"
+                "PWM (width/duty/freq) IN_CH2=%s IN_CH4=%s OUT_LF_GPIO4=%s OUT_LR_GPIO5=%s "
+                "OUT_RF_GPIO6=%s OUT_RR_GPIO7=%s\n",
+                mode == Mode::Pass ? "PASS" : "FIX", inputWidths[Left], inputWidths[Right],
+                static_cast<unsigned>(motors[0].latest.widthUs),
+                static_cast<unsigned>(motors[2].latest.widthUs),
+                pwm[0], pwm[1], pwm[2], pwm[3], pwm[4], pwm[5]);
 }
 
 }  // namespace
 
 void setup() {
-    Serial.begin(115200);
-
-    for (auto &side : sides) {
-        rmt_config_t config = RMT_DEFAULT_CONFIG_TX(side.front, side.output);
-        config.clk_div = 80;  // ESP32-S3 默认 80 MHz APB 时钟，分频后每 tick 为 1 µs。
+    controlSerial.setTxBufferSize(0);
+    controlSerial.begin(115200);
+    for (auto &motor : motors) {
+        rmt_config_t config = RMT_DEFAULT_CONFIG_TX(motor.pin, motor.channel);
+        config.clk_div = 80;  // 80 MHz APB, 1 us per tick.
         ESP_ERROR_CHECK(rmt_config(&config));
-        // 同一个 RMT 硬件信号接到同侧两只电调，两个引脚同步输出。
-        ESP_ERROR_CHECK(rmt_set_gpio(side.output, RMT_MODE_TX, side.rear, false));
-        ESP_ERROR_CHECK(rmt_driver_install(side.output, 0, 0));
-
-        side.pulse.level0 = 1;
-        side.pulse.level1 = 0;
-        side.pulse.duration1 = 1;  // 脉冲结束后由 RMT 保持低电平。
-        pinMode(side.input, INPUT_PULLDOWN);
-        attachInterruptArg(side.input, capturePulse, &side, CHANGE);
+        ESP_ERROR_CHECK(rmt_driver_install(motor.channel, 0, 0));
+        motor.pulse.level0 = 1;
+        motor.pulse.level1 = 0;
+        motor.pulse.duration1 = 1;
     }
 
-    Serial.println("FW=SIMPLE-0.4 SIDE-PASS CH2->GPIO4/5 CH4->GPIO6/7 | cmd: HELP / FIX <us> / FIX L|R <us> / STOP");
+    for (auto &input : receivers) {
+        pinMode(input.pin, INPUT_PULLDOWN);
+        attachInterruptArg(input.pin, capturePulse, &input, CHANGE);
+    }
+    queueSerial("FW=SIMPLE-0.5 4-PWM CH2->GPIO4/5 CH4->GPIO6/7 | cmd: HELP / FIX <us> / FIX L|R <us> / STOP\n");
 }
 
 void loop() {
     const uint32_t nowMs = millis();
-    const int64_t nowUs = esp_timer_get_time();
+    readSerial(nowMs);
 
-    processSerialCommands(nowMs);
+    Signal inputs[2];
+    portENTER_CRITICAL(&inputLock);
+    inputs[Left] = receivers[Left].latest;
+    inputs[Right] = receivers[Right].latest;
+    portEXIT_CRITICAL(&inputLock);
 
-    if (fixActive) {
-        if (nowMs - fixStartedAtMs >= kFixTimeoutMs) {
-            stopFixAndNeutral();
-            Serial.println("FIX ended; returned to PASS mode");
-        } else if (lastFixSentAtMs == 0 || nowMs - lastFixSentAtMs >= kFixPeriodMs) {
-            lastFixSentAtMs = nowMs;
-            sendSidePulse(sides[0], fixTargetUs[0]);
-            sendSidePulse(sides[1], fixTargetUs[1]);
-        }
-    } else {
-        for (auto &side : sides) {
-            if (rmt_wait_tx_done(side.output, 0) != ESP_OK) {
-                continue;
-            }
-
-            portENTER_CRITICAL(&pulseLock);
-            const uint16_t widthUs = side.pendingPulseUs;
-            side.pendingPulseUs = 0;
-            portEXIT_CRITICAL(&pulseLock);
-
-            // 新的有效脉冲触发一次输出，其余时间由 RMT 保持低电平。
-            if (widthUs != 0) {
-                side.pulse.duration0 = widthUs;
-                ESP_ERROR_CHECK(rmt_write_items(side.output, &side.pulse, 1, false));
-                side.lastOutUs = widthUs;
-            }
-        }
-    }
-
-    printStatus(nowMs, nowUs);
-    delay(1);
+    updateOutputs(inputs, nowMs, esp_timer_get_time());
+    reportStatus(inputs, nowMs, esp_timer_get_time());
+    drainSerial();
 }
