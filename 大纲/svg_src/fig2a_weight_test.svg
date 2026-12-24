@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="146.60mm" height="36.52mm" viewBox="0 0 554 138">
+
+  <defs>
+    <pattern id="hatch45" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#555555" stroke-width="0.65"/>
+    </pattern>
+    <pattern id="hatchGround" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#333333" stroke-width="0.7"/>
+    </pattern>
+    <marker id="arrBlk" viewBox="0 0 10 7" refX="9.2" refY="3.5" markerWidth="6.5" markerHeight="4.8" orient="auto-start-reverse">
+      <path d="M 0.5 0.6 L 9.5 3.5 L 0.5 6.4 L 2.4 3.5 Z" fill="#000000"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 7" refX="9.2" refY="3.5" markerWidth="7.0" markerHeight="5.2" orient="auto-start-reverse">
+      <path d="M 0.5 0.6 L 9.5 3.5 L 0.5 6.4 L 2.4 3.5 Z" fill="#000000"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 7" refX="9.2" refY="3.5" markerWidth="6.5" markerHeight="4.8" orient="auto-start-reverse">
+      <path d="M 0.5 0.6 L 9.5 3.5 L 0.5 6.4 L 2.4 3.5 Z" fill="#000000"/>
+    </marker>
+    <marker id="arrThinBlk" viewBox="0 0 10 6" refX="9.2" refY="3" markerWidth="5.8" markerHeight="4.0" orient="auto-start-reverse">
+      <path d="M 0.4 0.5 L 9.6 3.0 L 0.4 5.5 L 2.2 3.0 Z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .cn   { font-family: SimSun, 'Songti SC', serif; fill: #000000; }
+    .cnB  { font-family: SimSun, 'Songti SC', serif; fill: #000000; font-weight: bold; }
+    .en   { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+    .var  { font-family: 'Times New Roman', Times, serif; fill: #000000; font-style: italic; }
+    .redC { font-family: SimSun, 'Songti SC', serif; fill: #000000; }
+    .redE { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+    .redV { font-family: 'Times New Roman', Times, serif; fill: #000000; font-style: italic; }
+    .bluC { font-family: SimSun, 'Songti SC', serif; fill: #000000; }
+    .bluE { font-family: 'Times New Roman', Times, serif; fill: #000000; }
+    .subC { font-family: SimSun, 'Songti SC', serif; font-style: normal; font-size: 72%; }
+    .subE { font-family: 'Times New Roman', Times, serif; font-style: normal; font-size: 72%; }
+    .subI { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 72%; }
+  </style>
+
+  <rect x="0" y="0" width="554" height="138" fill="#FFFFFF"/>
+
+  <rect x="11.0" y="14.0" width="112.0" height="74.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
+  <line x1="11.0" y1="36.0" x2="123.0" y2="36.0" stroke="#000000" stroke-width="0.85"/>
+  <text x="67.0" y="29.0" text-anchor="middle" font-size="9.6"><tspan class="cnB">测前状态核查</tspan></text>
+  <text x="67.0" y="56.5" text-anchor="middle" font-size="8.6"><tspan class="cn">确认完整工作状态</tspan></text>
+  <text x="67.0" y="74.5" text-anchor="middle" font-size="8.6"><tspan class="cn">动力电池满电无载荷</tspan></text>
+  <rect x="151.0" y="14.0" width="112.0" height="74.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
+  <line x1="151.0" y1="36.0" x2="263.0" y2="36.0" stroke="#000000" stroke-width="0.85"/>
+  <text x="207.0" y="29.0" text-anchor="middle" font-size="9.6"><tspan class="cnB">电子秤起吊称重</tspan></text>
+  <text x="207.0" y="56.5" text-anchor="middle" font-size="8.6"><tspan class="cn">挂装索具去皮调零</tspan></text>
+  <text x="207.0" y="74.5" text-anchor="middle" font-size="8.6"><tspan class="cn">静稳读取质量</tspan><tspan class="var">m</tspan><tspan class="subI" dy="2.0">i</tspan></text>
+  <rect x="291.0" y="14.0" width="112.0" height="74.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
+  <line x1="291.0" y1="36.0" x2="403.0" y2="36.0" stroke="#000000" stroke-width="0.85"/>
+  <text x="347.0" y="29.0" text-anchor="middle" font-size="9.6"><tspan class="en" font-weight="bold">3</tspan><tspan class="cnB">次汇总求均值</tspan></text>
+  <text x="347.0" y="56.5" text-anchor="middle" font-size="8.6"><tspan class="cn">汇总</tspan><tspan class="en">3</tspan><tspan class="cn">次称量读数</tspan></text>
+  <text x="347.0" y="74.5" text-anchor="middle" font-size="8.6"><tspan class="cn">计算算术平均值</tspan><tspan class="var">m</tspan></text>
+  <rect x="431.0" y="14.0" width="112.0" height="74.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
+  <line x1="431.0" y1="36.0" x2="543.0" y2="36.0" stroke="#000000" stroke-width="0.85"/>
+  <text x="487.0" y="29.0" text-anchor="middle" font-size="9.6"><tspan class="cnB">底盘质量判定</tspan></text>
+  <text x="487.0" y="56.5" text-anchor="middle" font-size="9.0"><tspan class="var">m</tspan><tspan class="en">≤40kg</tspan></text>
+  <text x="487.0" y="74.5" text-anchor="middle" font-size="8.6"><tspan class="cn">满足指标要求即合格</tspan></text>
+  <!-- Forward arrows -->
+  <line x1="123.0" y1="51.0" x2="149.0" y2="51.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
+  <line x1="263.0" y1="51.0" x2="289.0" y2="51.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
+  <text x="277.0" y="45.5" text-anchor="middle" font-size="8.2">
+    <tspan class="cn">满</tspan><tspan class="en">3</tspan><tspan class="cn">次</tspan>
+  </text>
+  <line x1="403.0" y1="51.0" x2="429.0" y2="51.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
+
+  <!-- Dashed 3-round weighing loop under Box 2 -->
+  <path d="M 240.0 88.0 L 240.0 110.0 L 174.0 110.0 L 174.0 90.0"
+        fill="none" stroke="#000000" stroke-width="1.05" stroke-dasharray="4.5,3" marker-end="url(#arrBlk)"/>
+  <text x="207.0" y="125.0" text-anchor="middle" font-size="8.5">
+    <tspan class="cn">未满</tspan><tspan class="en">3</tspan><tspan class="cn">次：下放复位后重复称重</tspan>
+  </text>
+
+</svg>

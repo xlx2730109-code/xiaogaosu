@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="416px" height="358px" viewBox="0 0 416 358">
+  <defs>
+    <style>
+      .cn   { font-family: 'SimSun', 'NSimSun', serif; fill: #000000; }
+      .var  { font-family: 'Times New Roman', serif; font-style: italic; fill: #000000; }
+      .en   { font-family: 'Times New Roman', serif; font-style: normal; fill: #000000; }
+      .subE { font-family: 'Times New Roman', serif; font-size: 72%; font-style: normal; fill: #000000; }
+      .subI { font-family: 'Times New Roman', serif; font-size: 72%; font-style: italic; fill: #000000; }
+    </style>
+    <marker id="arrBlk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+    <marker id="arrSm" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+      <path d="M 0 2 L 9 5 L 0 8 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect width="416" height="358" fill="#FFFFFF"/>
+
+  <!-- Ground line & 45-deg hatch -->
+  <line x1="28" y1="330.8" x2="388" y2="330.8" stroke="#000000" stroke-width="1.45"/>
+  <line x1="38" y1="330.8" x2="30" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="54" y1="330.8" x2="46" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="70" y1="330.8" x2="62" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="86" y1="330.8" x2="78" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="102" y1="330.8" x2="94" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="118" y1="330.8" x2="110" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="134" y1="330.8" x2="126" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="150" y1="330.8" x2="142" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="166" y1="330.8" x2="158" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="182" y1="330.8" x2="174" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="198" y1="330.8" x2="190" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="214" y1="330.8" x2="206" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="230" y1="330.8" x2="222" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="246" y1="330.8" x2="238" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="262" y1="330.8" x2="254" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="278" y1="330.8" x2="270" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="294" y1="330.8" x2="286" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="310" y1="330.8" x2="302" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="326" y1="330.8" x2="318" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="342" y1="330.8" x2="334" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="358" y1="330.8" x2="350" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="374" y1="330.8" x2="366" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+<line x1="390" y1="330.8" x2="382" y2="340.8" stroke="#555555" stroke-width="0.75"/>
+
+  <!-- D-shaped foot trajectory -->
+  <polygon points="292.4,299.1 290.6,299.0 288.6,298.9 286.5,298.9 284.4,298.9 282.1,298.9 279.7,299.0 277.2,299.1 274.6,299.2 271.8,299.4 269.0,299.6 266.1,299.8 263.0,300.0 259.9,300.3 256.6,300.5 253.3,300.8 249.9,301.1 246.4,301.3 242.9,301.6 239.3,301.9 235.7,302.1 232.0,302.4 228.3,302.6 224.6,302.9 220.9,303.1 217.2,303.3 213.5,303.5 209.9,303.7 206.3,303.8 202.8,304.0 199.3,304.1 195.9,304.3 192.6,304.4 189.3,304.5 186.2,304.6 183.2,304.8 180.3,304.9 177.5,305.1 174.9,305.2 172.4,305.4 170.0,305.6 167.7,305.8 165.6,306.0 163.7,306.3 161.8,306.6 160.2,306.9 158.6,307.2 157.2,307.6 156.0,308.0 154.9,308.4 153.9,308.9 153.1,309.4 152.4,309.9 151.9,310.4 151.5,311.0 151.2,311.6 151.1,312.2 151.1,312.8 151.2,313.4 151.5,314.1 151.9,314.8 152.4,315.4 153.0,316.1 153.8,316.8 154.7,317.5 155.6,318.2 156.7,318.9 157.9,319.6 159.3,320.3 160.7,320.9 162.2,321.6 163.8,322.2 165.5,322.8 167.3,323.4 169.1,324.0 171.1,324.6 173.1,325.1 175.2,325.6 177.4,326.0 179.6,326.5 181.9,326.9 184.3,327.2 186.7,327.5 189.1,327.8 191.6,328.1 194.1,328.3 196.7,328.4 199.3,328.6 201.9,328.7 204.6,328.7 207.3,328.8 209.9,328.7 212.6,328.7 215.3,328.6 218.0,328.5 220.6,328.4 223.3,328.2 225.9,328.0 228.5,327.8 231.1,327.6 233.7,327.3 236.3,327.1 238.8,326.8 241.2,326.5 243.7,326.2 246.1,326.0 248.4,325.7 250.7,325.4 253.0,325.1 255.2,324.8 257.3,324.5 259.4,324.2 261.5,323.9 263.5,323.7 265.4,323.4 267.3,323.2 269.2,322.9 271.0,322.7 272.8,322.5 274.5,322.3 276.1,322.1 277.8,321.9 279.3,321.7 280.9,321.5 282.3,321.3 283.8,321.1 285.2,320.9 286.6,320.7 287.9,320.5 289.2,320.3 290.4,320.1 291.6,319.8 292.8,319.6 293.9,319.4 295.0,319.1 296.1,318.8 297.1,318.5 298.1,318.2 299.1,317.9 300.0,317.6 300.9,317.2 301.8,316.9 302.6,316.5 303.3,316.1 304.1,315.7 304.8,315.2 305.4,314.8 306.0,314.3 306.6,313.8 307.1,313.4 307.6,312.8 308.0,312.3 308.4,311.8 308.8,311.2 309.1,310.7 309.3,310.1 309.5,309.6 309.6,309.0 309.7,308.4 309.7,307.9 309.6,307.3 309.5,306.7 309.3,306.2 309.1,305.6 308.7,305.0 308.4,304.5 307.9,304.0 307.3,303.5 306.7,303.0 306.0,302.5 305.3,302.1 304.4,301.6 303.4,301.2 302.4,300.8 301.3,300.5 300.0,300.2 298.7,299.9 297.3,299.7 295.8,299.4 294.1,299.3" fill="none" stroke="#555555" stroke-width="1.0" stroke-dasharray="6,3.5"/>
+
+  <!-- Circular arc foot contour & center C_arc -->
+  <path d="M 223.74 314.10 A 121.38 121.38 0 0 0 314.67 314.10" fill="none" stroke="#000000" stroke-width="2.1"/>
+  <line x1="269.2" y1="201.6" x2="296.1" y2="317.9" stroke="#444444" stroke-width="0.9" stroke-dasharray="7,3,1.5,3" marker-end="url(#arrSm)"/>
+  <circle cx="269.2" cy="201.6" r="2.7" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/>
+  <text x="279.2" y="205.1" font-size="11.0"><tspan class="var">C</tspan><tspan class="subE" dy="2.5">arc</tspan></text>
+  <text x="290.2" y="263.6" font-size="11.2"><tspan class="var">R</tspan><tspan class="subI" dy="2.5">f</tspan></text>
+
+  <!-- Ground pivots: O1 angled at 148 deg (upper-left, cleanly clears +y axis!), O2 straight up (90 deg) -->
+  <polygon points="148.0,108.0 132.8,109.7 142.9,93.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/><line x1="130.7" y1="113.1" x2="145.0" y2="90.2" stroke="#000000" stroke-width="1.15"/><line x1="132.5" y1="110.1" x2="130.0" y2="104.4" stroke="#444444" stroke-width="0.75"/>
+<line x1="135.2" y1="105.9" x2="132.6" y2="100.2" stroke="#444444" stroke-width="0.75"/>
+<line x1="137.8" y1="101.6" x2="135.3" y2="95.9" stroke="#444444" stroke-width="0.75"/>
+<line x1="140.5" y1="97.4" x2="137.9" y2="91.7" stroke="#444444" stroke-width="0.75"/>
+<line x1="143.1" y1="93.2" x2="140.6" y2="87.4" stroke="#444444" stroke-width="0.75"/>
+  <polygon points="219.7,50.7 210.2,38.7 229.2,38.7" fill="#FFFFFF" stroke="#000000" stroke-width="1.0"/><line x1="206.2" y1="38.7" x2="233.2" y2="38.7" stroke="#000000" stroke-width="1.15"/><line x1="209.7" y1="38.7" x2="213.2" y2="33.5" stroke="#444444" stroke-width="0.75"/>
+<line x1="214.7" y1="38.7" x2="218.2" y2="33.5" stroke="#444444" stroke-width="0.75"/>
+<line x1="219.7" y1="38.7" x2="223.2" y2="33.5" stroke="#444444" stroke-width="0.75"/>
+<line x1="224.7" y1="38.7" x2="228.2" y2="33.5" stroke="#444444" stroke-width="0.75"/>
+<line x1="229.7" y1="38.7" x2="233.2" y2="33.5" stroke="#444444" stroke-width="0.75"/>
+
+  <!-- Frame centerline O1-O2 & O1 orthogonal axes -->
+  <line x1="148.0" y1="108.0" x2="219.7" y2="50.7" stroke="#555555" stroke-width="0.9" stroke-dasharray="8,3,1.5,3"/>
+  <line x1="148.0" y1="108.0" x2="184.0" y2="108.0" stroke="#000000" stroke-width="0.95" marker-end="url(#arrBlk)"/>
+  <line x1="148.0" y1="108.0" x2="148.0" y2="52.0" stroke="#000000" stroke-width="0.95" marker-end="url(#arrBlk)"/>
+  <text x="188.0" y="112.0" font-size="11.5" class="var">x</text>
+  <text x="137.0" y="56.0" font-size="11.5" class="var">y</text>
+
+  <!-- Horizontal dashed angle reference rays at O2, A, C, D -->
+  <line x1="219.7" y1="50.7" x2="263.7" y2="50.7" stroke="#555555" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <line x1="131.5"  y1="129.2"  x2="177.5"  y2="129.2"  stroke="#555555" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <line x1="150.6"  y1="152.4"  x2="188.6"  y2="152.4"  stroke="#555555" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <line x1="220.1"  y1="142.3"  x2="262.1"  y2="142.3"  stroke="#555555" stroke-width="0.8" stroke-dasharray="4,3"/>
+
+  <!-- Mechanism rigid links -->
+  <line x1="148.0" y1="108.0" x2="131.5" y2="129.2" stroke="#000000" stroke-width="2.0"/>
+  <polygon points="131.5,129.2 208.7,107.4 150.6,152.4" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round"/>
+  <polygon points="219.7,50.7 208.7,107.4 220.1,142.3" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round"/>
+  <line x1="150.6" y1="152.4" x2="194.9" y2="200.7" stroke="#000000" stroke-width="1.65"/>
+  <polygon points="220.1,142.3 194.9,200.7 269.2,322.9" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round"/>
+
+  <!-- Clean angle arcs (ZERO collisions!) -->
+  <!-- theta_1: +x to O1-O2 -->
+  <path d="M 169.00 108.00 A 21.00 21.00 0 0 0 164.40 94.89" fill="none" stroke="#000000" stroke-width="0.85" marker-end="url(#arrSm)"/>
+  <text x="173.0" y="102.0" font-size="10.8"><tspan class="var">θ</tspan><tspan class="subE" dy="2.2">1</tspan></text>
+
+  <!-- phi_2: +x CCW to O1-A (outer arc cleanly clearing pivot!) -->
+  <path d="M 165.50 108.00 A 17.50 17.50 0 1 0 137.23 121.79" fill="none" stroke="#000000" stroke-width="0.85" stroke-dasharray="3.5,2.5" marker-end="url(#arrSm)"/>
+  <text x="114.0" y="86.0" font-size="10.8"><tspan class="var">φ</tspan><tspan class="subE" dy="2.2">2</tspan></text>
+
+  <!-- omega_2: CW curved arrow outside left of crank A -->
+  <path d="M 118.51 128.65 A 36.00 36.00 0 0 1 112.79 100.52" fill="none" stroke="#000000" stroke-width="1.0" marker-end="url(#arrSm)"/>
+  <text x="95.0" y="113.0" font-size="11.0"><tspan class="var">ω</tspan><tspan class="subE" dy="2.2">2</tspan></text>
+
+  <!-- theta_3 at A (horizontal to AB) & beta_1 inside triangle ABC -->
+  <path d="M 162.46 129.17 A 31.00 31.00 0 0 0 161.30 120.76" fill="none" stroke="#000000" stroke-width="0.85"/>
+  <text x="166.5" y="125.2" font-size="10.5"><tspan class="var">θ</tspan><tspan class="subE" dy="2.2">3</tspan></text>
+  <path d="M 141.97 141.89 A 16.50 16.50 0 0 0 147.35 124.69" fill="none" stroke="#000000" stroke-width="0.85"/>
+  <text x="151.5" y="143.2" font-size="10.5"><tspan class="var">β</tspan><tspan class="subE" dy="2.2">1</tspan></text>
+
+  <!-- theta_4 & beta_2 at O2 -->
+  <path d="M 215.13 74.24 A 24.00 24.00 0 0 0 243.70 50.68" fill="none" stroke="#000000" stroke-width="0.85"/>
+  <text x="246.7" y="72.7" font-size="10.8"><tspan class="var">θ</tspan><tspan class="subE" dy="2.2">4</tspan></text>
+  <path d="M 212.47 87.98 A 38.00 38.00 0 0 0 219.85 88.68" fill="none" stroke="#000000" stroke-width="0.85"/>
+  <text x="223.7" y="100.7" font-size="10.5"><tspan class="var">β</tspan><tspan class="subE" dy="2.2">2</tspan></text>
+
+  <!-- theta_5 at C -->
+  <path d="M 164.80 167.84 A 21.00 21.00 0 0 0 171.61 152.35" fill="none" stroke="#000000" stroke-width="0.85"/>
+  <text x="174.6" y="171.4" font-size="10.8"><tspan class="var">θ</tspan><tspan class="subE" dy="2.2">5</tspan></text>
+
+  <!-- psi at D -->
+  <path d="M 210.58 164.38 A 24.00 24.00 0 0 0 244.07 142.34" fill="none" stroke="#000000" stroke-width="0.85"/>
+  <text x="247.1" y="163.3" font-size="11.0" class="var">ψ</text>
+
+  <!-- Revolute joint hollow circles & contact point F -->
+  <circle cx="148.0" cy="108.0" r="4.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/><circle cx="219.7" cy="50.7" r="4.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/><circle cx="131.5" cy="129.2" r="4.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/><circle cx="208.7" cy="107.4" r="4.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/><circle cx="150.6" cy="152.4" r="4.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/><circle cx="220.1" cy="142.3" r="4.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/><circle cx="194.9" cy="200.7" r="4.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+  <circle cx="269.2" cy="322.9" r="3.6" fill="#000000"/>
+
+  <!-- Joint labels (100% clear whitespace) -->
+  <text x="153.0"  y="89.0" font-size="11.5"><tspan class="var">O</tspan><tspan class="subE" dy="2.2">1</tspan></text>
+  <text x="194.7" y="47.7"  font-size="11.5"><tspan class="var">O</tspan><tspan class="subE" dy="2.2">2</tspan></text>
+  <text x="110.5"  y="134.2"   font-size="11.5" class="var">A</text>
+  <text x="190.7"  y="98.4"   font-size="11.5" class="var">B</text>
+  <text x="132.6"  y="158.4"   font-size="11.5" class="var">C</text>
+  <text x="230.1"  y="135.3"   font-size="11.5" class="var">D</text>
+  <text x="177.9"  y="205.7"   font-size="11.5" class="var">E</text>
+  <text x="253.2"  y="313.9"   font-size="11.5" class="var">F</text>
+
+  <!-- Trajectory & contour callouts (in wide open whitespace left of leg, ZERO intersection with Rf!) -->
+  <text x="158" y="296.8" text-anchor="middle" font-size="11.0"><tspan class="en">D</tspan><tspan class="cn">形足端轨迹</tspan></text>
+  <text x="269.2" y="355.8" text-anchor="middle" font-size="11.0" class="cn">异形圆弧足端轮廓</text>
+</svg>

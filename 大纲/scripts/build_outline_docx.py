@@ -27,10 +27,10 @@ from docx.shared import Cm, Pt, RGBColor
 
 MD_PATH = Path(r"e:\HuanCun\Desktop\项目_小高速\大纲\面向高机动无人系统XXX技术研究_技术测试大纲.md")
 IMG_BASE = Path(r"e:\HuanCun\Desktop\项目_小高速\大纲")
-TMP_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261223_outline_docx")
+TMP_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261224_outline_docx")
 TMP_DIR.mkdir(parents=True, exist_ok=True)
 TMP_DOCX = TMP_DIR / "outline_build_tmp.docx"
-FINAL_DOCX = Path(r"e:\HuanCun\Desktop\项目_小高速\大纲\面向高机动无人系统XXX技术研究_技术测试大纲_20261223.docx")
+FINAL_DOCX = Path(r"e:\HuanCun\Desktop\项目_小高速\大纲\面向高机动无人系统XXX技术研究_技术测试大纲_20261224.docx")
 
 
 # ==============================================================================
@@ -246,6 +246,11 @@ class LatexParser:
             box.append(e_box); box.append(s_box)
             return [box]
         if sup_nodes is not None:
+            # Render 35^\circ directly as upright ° at baseline (matching plain-text 35°)
+            if len(sup_nodes) == 1 and sup_nodes[0].tag == qn("m:r"):
+                t_el = sup_nodes[0].find(qn("m:t"))
+                if t_el is not None and t_el.text == "°":
+                    return base + sup_nodes
             box = m_el("sSup")
             e_box = m_el("e")
             for x in base: e_box.append(x)
@@ -327,6 +332,11 @@ def set_run_font(run, ea_font: str, ascii_font: str, size_pt: float,
     rfonts.set(qn("w:cs"), ascii_font)
     rfonts.set(qn("w:eastAsia"), ea_font)
     rfonts.set(qn("w:hint"), hint)
+    sz_cs = rpr.find(qn("w:szCs"))
+    if sz_cs is None:
+        sz_cs = OxmlElement("w:szCs")
+        rpr.append(sz_cs)
+    sz_cs.set(qn("w:val"), str(int(round(size_pt * 2))))
 
 
 def add_si_split_text(p, text: str, ea_font: str = "仿宋", ascii_font: str = "Times New Roman",
@@ -931,12 +941,12 @@ def start_body_section(doc: docx.Document):
 # 4. Main-Body Three-Line Tables (100% UNIFIED 10.5pt 五号 matching 261115!)
 # ==============================================================================
 MAIN_TABLE_SPECS = {
-    "1-1": ([4.46, 5.50, 4.70], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT], True),
+    "1-1": ([4.20, 5.86, 4.60], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT], True),
     "2-1": ([1.15, 6.95, 6.56], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT], True),
-    "3-1": ([0.90, 2.38, 2.26, 3.58, 3.56, 1.98], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER], True),
+    "3-1": ([0.90, 2.38, 2.38, 3.46, 3.56, 1.98], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER], True),
     "4-1": ([3.60, 1.15, 4.35, 5.56], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT], True),
     "4-2": ([0.92, 3.26, 6.14, 4.34], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER], True),
-    "5-1": ([0.96, 2.50, 1.74, 4.02, 4.02, 1.42], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER], True),
+    "5-1": ([0.96, 2.46, 1.78, 4.10, 4.08, 1.28], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER], True),
     "7-1": ([1.05, 5.11, 2.30, 3.95, 2.25], 10.5, [WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER], True),
 }
 
@@ -949,7 +959,7 @@ def add_main_table(doc: docx.Document, tbl_key: str, rows_data: list[list[str]])
     tb = doc.add_table(rows=nrows, cols=ncols)
     tb.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_three_line_borders(tb)
-    h_pad = 35 if tbl_key in ("3-1", "5-1") else (40 if tbl_key == "1-1" else 45)
+    h_pad = 35 if tbl_key in ("3-1", "5-1") else (24 if tbl_key == "1-1" else 45)
 
     for ri, rdata in enumerate(rows_data):
         row = tb.rows[ri]
@@ -970,18 +980,26 @@ def add_main_table(doc: docx.Document, tbl_key: str, rows_data: list[list[str]])
         for ci in range(ncols):
             txt = rdata[ci] if ci < len(rdata) else ""
             if tbl_key == "3-1" and not is_hdr:
-                if ci == 5 and txt.startswith("至") and "年" in txt:
+                if ci == 4 and txt == "测量纵坡坡面9点位倾角":
+                    txt = "测量纵坡坡面\n9点位倾角"
+                elif ci == 5 and txt.startswith("至") and "年" in txt:
                     # Clean 2-line date matching 261115 Table 1 (e.g., 至2027年\n7月1日)
                     yr_idx = txt.index("年") + 1
                     txt = txt[:yr_idx] + "\n" + txt[yr_idx:]
             elif tbl_key == "4-2" and not is_hdr:
-                if ci == 3 and txt == "最大载重、平地最大移动速度、最小转弯半径及连续续航（模式A）测试":
-                    txt = "最大载重、平地最大\n移动速度、最小转弯半径\n及连续续航（模式A）测试"
+                if ci == 3 and txt == "最大多足底盘质量测试、最大载重测试":
+                    txt = "最大多足底盘质量测试、\n最大载重测试"
+                elif ci == 3 and txt == "最大垂直越障高度/腿长测试":
+                    txt = "最大垂直越障\n高度/腿长测试"
+                elif ci == 3 and txt == "最大载重、最大速度、最小转弯半径及连续续航测试":
+                    txt = "最大载重、最大速度、\n最小转弯半径及\n连续续航测试"
             elif tbl_key == "5-1" and not is_hdr:
-                if ci == 1 and txt == "平地最大移动速度":
-                    txt = "平地最大\n移动速度"
-                elif ci == 1 and txt == "垂直越障高度/腿长":
-                    txt = "垂直越障\n高度/腿长"
+                if ci == 1 and txt == "最大多足底盘质量":
+                    txt = "最大多足\n底盘质量"
+                elif ci == 1 and txt == "最大垂直越障高度/腿长":
+                    txt = "最大垂直越障\n高度/腿长"
+                elif ci == 2 and txt == "不大于500mm":
+                    txt = "不大于\n500mm"
                 elif ci == 5 and len(txt) == 5 and txt.endswith("同测"):
                     txt = txt[:3] + "\n" + txt[3:]
             t_b = 12 if is_hdr else 0
@@ -1033,7 +1051,7 @@ def merge_span(tb, row_idx: int, c0: int, c1: int):
 
 def build_unified_form(doc: docx.Document, title: str, grid_widths_cm: list[float],
                        spec_rows: list[tuple[float, list[tuple[int, int, str, str | None, WD_ALIGN_PARAGRAPH, bool]]]],
-                       base_fsz: float = 10.0):
+                       base_fsz: float = 10.5):
     add_form_title(doc, title)
     ncols = len(grid_widths_cm)
     nrows = len(spec_rows)
@@ -1121,97 +1139,113 @@ def build_all_appendix_forms(doc: docx.Document):
     SH = None
     HD = "F2F2F2"
 
-    # --- 附表1 (6 cols summing to 14.66; unified □ 是　□ 否, 4-underscore temp/hum, crisp 2-line metric!) ---
-    build_unified_form(doc, "附表1 整机自重与最大载重测试记录表", [3.12, 2.30, 2.22, 2.60, 2.21, 2.21], [
+    # --- 附表1 (6 cols summing to 14.66; 独立最大多足底盘质量测试记录表, clean & direct) ---
+    build_unified_form(doc, "附表1 最大多足底盘质量测试记录表", [3.00, 2.38, 2.32, 2.32, 2.32, 2.32], [
         (0.82, [(0, 0, "测试日期", SH, C, True), (1, 2, "", None, C, False),
                 (3, 3, "测试地点", SH, C, True), (4, 5, "", None, C, False)]),
         (0.86, [(0, 0, "环境温湿度", SH, C, True), (1, 2, "温度：____℃\n湿度：____%", None, C, False),
-                (3, 3, "指标要求", SH, C, True), (4, 5, "整机自重≤40kg；\n最大载重≥50kg", None, C, False)]),
+                (3, 3, "指标要求", SH, C, True), (4, 5, "最大多足底盘质量40kg", None, C, False)]),
+        (0.82, [(0, 0, "测试设备", SH, C, True), (1, 2, "电子秤", None, C, False),
+                (3, 3, "测试对象", SH, C, True), (4, 5, "高机动多足底盘原理样机", None, C, False)]),
+        (0.84, [(0, 1, "测试项目与次数", HD, C, True), (2, 2, "第1次", HD, C, True),
+                (3, 3, "第2次", HD, C, True), (4, 4, "第3次", HD, C, True), (5, 5, "算术平均值", HD, C, True)]),
+        (1.06, [(0, 1, "底盘自身质量读数$m_i$（kg）", None, L, False),
+                (2, 2, "", None, C, False), (3, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
+        (0.94, [(0, 0, "实测底盘质量\n均值$m$（kg）", SH, C, True), (1, 1, "", None, C, False),
+                (2, 3, "达标情况\n（$m\\le 40\\text{kg}$为合格）", SH, C, True), (4, 5, "□ 合格　□ 不合格", None, C, False)]),
+        (0.88, [(0, 0, "记录人员", SH, C, True), (1, 2, "", None, C, False),
+                (3, 3, "核对人员", SH, C, True), (4, 5, "", None, C, False)]),
+        (2.80, [(0, 0, "备　注", SH, C, True), (1, 5, "", None, L, False)]),
+    ], base_fsz=10.5)
+
+    # --- 附表2 (6 cols summing to 14.66; 独立最大载重测试记录表) ---
+    build_unified_form(doc, "附表2 最大载重测试记录表", [3.00, 1.98, 2.42, 2.42, 2.42, 2.42], [
+        (0.82, [(0, 0, "测试日期", SH, C, True), (1, 2, "", None, C, False),
+                (3, 3, "测试地点", SH, C, True), (4, 5, "", None, C, False)]),
+        (0.86, [(0, 0, "环境温湿度", SH, C, True), (1, 2, "温度：____℃\n湿度：____%", None, C, False),
+                (3, 3, "指标要求", SH, C, True), (4, 5, "最大载重50kg", None, C, False)]),
         (0.82, [(0, 0, "测试设备", SH, C, True), (1, 2, "电子秤、钢卷尺", None, C, False),
                 (3, 3, "测试对象", SH, C, True), (4, 5, "高机动多足底盘原理样机", None, C, False)]),
-        (0.82, [(0, 1, "测试项目与次数", HD, C, True), (2, 2, "第1次", HD, C, True),
+        (0.82, [(0, 1, "称量项目与次数", HD, C, True), (2, 2, "第1次", HD, C, True),
                 (3, 3, "第2次", HD, C, True), (4, 4, "第3次", HD, C, True), (5, 5, "算术平均值", HD, C, True)]),
-        (1.02, [(0, 1, "底盘自身质量读数$m_i$（kg）", None, L, False),
+        (1.02, [(0, 1, "配重载荷质量读数$M_i$（kg）", None, L, False),
                 (2, 2, "", None, C, False), (3, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
-        (1.02, [(0, 1, "标准配重载荷质量读数$M_i$（kg）", None, L, False),
-                (2, 2, "", None, C, False), (3, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
-        (0.92, [(0, 1, "静置是否出现明显形变或倾覆", None, L, False),
-                (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False),
-                (4, 4, "□ 是　□ 否", None, C, False), (5, 5, "—", None, C, False)]),
-        (1.06, [(0, 1, "连续前行（不少于10m）是否出现明显结构形变、倾覆、机构卡滞或损坏", None, L, False),
-                (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False),
-                (4, 4, "□ 是　□ 否", None, C, False), (5, 5, "—", None, C, False)]),
-        (0.92, [(0, 0, "整机自重\n$m$（kg）", SH, C, True), (1, 2, "", None, C, False),
-                (3, 3, "最大载重\n$M_{\\text{load}}$（kg）", SH, C, True), (4, 5, "", None, C, False)]),
-        (0.90, [(0, 0, "整机自重\n达标情况", SH, C, True), (1, 2, "□ 合格　□ 不合格", None, C, False),
-                (3, 3, "最大载重\n达标情况", SH, C, True), (4, 5, "□ 合格　□ 不合格", None, C, False)]),
+        (0.82, [(0, 2, "载重前行观察项与次数（不少于10m）", HD, C, True),
+                (3, 3, "第1次", HD, C, True), (4, 4, "第2次", HD, C, True), (5, 5, "第3次", HD, C, True)]),
+        (0.92, [(0, 2, "是否完成不少于10m直线前行", None, L, False),
+                (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "□ 是　□ 否", None, C, False), (5, 5, "□ 是　□ 否", None, C, False)]),
+        (0.92, [(0, 2, "行进过程是否发生倾覆", None, L, False),
+                (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "□ 是　□ 否", None, C, False), (5, 5, "□ 是　□ 否", None, C, False)]),
+        (0.98, [(0, 0, "实测配重载荷\n均值$M_{\\text{load}}$（kg）", SH, C, True), (1, 1, "", None, C, False),
+                (2, 3, "达标情况（$M_i$、$M_{\\text{load}}\\ge 50\\text{kg}$\n且3次前行无倾覆为合格）", SH, C, True),
+                (4, 5, "□ 合格　□ 不合格", None, C, False)]),
         (0.88, [(0, 0, "记录人员", SH, C, True), (1, 2, "", None, C, False),
                 (3, 3, "核对人员", SH, C, True), (4, 5, "", None, C, False)]),
-        (1.75, [(0, 0, "备　注", SH, C, True), (1, 5, "", None, L, False)]),
+        (2.40, [(0, 0, "备　注", SH, C, True), (1, 5, "", None, L, False)]),
     ], base_fsz=10.5)
 
-    # --- 附表2 (6 cols summing to 14.66; zero orphan wraps!) ---
-    build_unified_form(doc, "附表2 平地最大移动速度测试记录表", [2.26, 2.50, 2.45, 2.45, 2.40, 2.60], [
+    # --- 附表3 (7-col grid summing to 14.66; symmetric 6-col data table + generous 3.75cm 达标情况, zero ） orphan!) ---
+    build_unified_form(doc, "附表3 最大速度测试记录表", [2.26, 2.40, 2.45, 2.45, 1.30, 1.20, 2.60], [
         (0.82, [(0, 0, "测试日期", SH, C, True), (1, 2, "", None, C, False),
-                (3, 3, "测试地点", SH, C, True), (4, 5, "", None, C, False)]),
+                (3, 3, "测试地点", SH, C, True), (4, 6, "", None, C, False)]),
         (0.86, [(0, 0, "环境温湿度", SH, C, True), (1, 2, "温度：____℃\n湿度：____%", None, C, False),
-                (3, 3, "指标要求", SH, C, True), (4, 5, "平地最大移动速度≥24km/h", None, C, False)]),
+                (3, 3, "指标要求", SH, C, True), (4, 6, "最大速度24km/h", None, C, False)]),
         (0.84, [(0, 0, "测试设备", SH, C, True), (1, 2, "钢卷尺、计时器", None, C, False),
-                (3, 3, "测试对象", SH, C, True), (4, 5, "高机动多足底盘原理样机", None, C, False)]),
-        (0.82, [(0, 0, "测试路面", SH, C, True), (1, 2, "室外平直铺装路面", None, C, False),
-                (3, 3, "测速区长度$L$", SH, C, True), (4, 5, "30m", None, C, False)]),
+                (3, 3, "测试对象", SH, C, True), (4, 6, "高机动多足底盘原理样机", None, C, False)]),
+        (0.82, [(0, 0, "测试路面", SH, C, True), (1, 2, "平直路面", None, C, False),
+                (3, 3, "测速区长度$L$", SH, C, True), (4, 6, "10m", None, C, False)]),
         (0.90, [(0, 0, "测试次数", HD, C, True), (1, 1, "测速区长度\n$L$（m）", HD, C, True),
                 (2, 2, "起点时刻\n$t_{\\text{start},i}$（s）", HD, C, True), (3, 3, "终点时刻\n$t_{\\text{end},i}$（s）", HD, C, True),
-                (4, 4, "耗时\n$\\Delta t_i$（s）", HD, C, True), (5, 5, "平均速度\n$v_i$（km/h）", HD, C, True)]),
-        (1.05, [(0, 0, "第1次", None, C, False), (1, 1, "30", None, C, False), (2, 2, "", None, C, False),
-                (3, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
-        (1.05, [(0, 0, "第2次", None, C, False), (1, 1, "30", None, C, False), (2, 2, "", None, C, False),
-                (3, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
-        (1.05, [(0, 0, "第3次", None, C, False), (1, 1, "30", None, C, False), (2, 2, "", None, C, False),
-                (3, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
-        (0.94, [(0, 1, "最终速度$v_{\\max}$\n（最小值，km/h）", SH, C, True), (2, 2, "", None, C, False),
-                (3, 3, "达标情况", SH, C, True), (4, 5, "□ 合格　□ 不合格", None, C, False)]),
+                (4, 5, "耗时\n$\\Delta t_i$（s）", HD, C, True), (6, 6, "平均速度\n$v_i$（km/h）", HD, C, True)]),
+        (1.05, [(0, 0, "第1次", None, C, False), (1, 1, "10", None, C, False), (2, 2, "", None, C, False),
+                (3, 3, "", None, C, False), (4, 5, "", None, C, False), (6, 6, "", None, C, False)]),
+        (1.05, [(0, 0, "第2次", None, C, False), (1, 1, "10", None, C, False), (2, 2, "", None, C, False),
+                (3, 3, "", None, C, False), (4, 5, "", None, C, False), (6, 6, "", None, C, False)]),
+        (1.05, [(0, 0, "第3次", None, C, False), (1, 1, "10", None, C, False), (2, 2, "", None, C, False),
+                (3, 3, "", None, C, False), (4, 5, "", None, C, False), (6, 6, "", None, C, False)]),
+        (0.96, [(0, 1, "实测速度$v$\n（3次最小值，km/h）", SH, C, True), (2, 2, "", None, C, False),
+                (3, 4, "达标情况\n（$v\\ge 24\\text{km/h}$为合格）", SH, C, True), (5, 6, "□ 合格　□ 不合格", None, C, False)]),
         (0.88, [(0, 0, "记录人员", SH, C, True), (1, 2, "", None, C, False),
-                (3, 3, "核对人员", SH, C, True), (4, 5, "", None, C, False)]),
-        (1.85, [(0, 0, "备　注", SH, C, True), (1, 5, "", None, L, False)]),
+                (3, 3, "核对人员", SH, C, True), (4, 6, "", None, C, False)]),
+        (1.85, [(0, 0, "备　注", SH, C, True), (1, 6, "", None, L, False)]),
     ], base_fsz=10.5)
 
-    # --- 附表3 (5 cols summing to 14.66; clean semantic line breaks, 中部 synced!) ---
-    build_unified_form(doc, "附表3 垂直越障高度测试记录表", [3.46, 2.24, 2.24, 3.32, 3.40], [
-        (0.80, [(0, 0, "测试日期", SH, C, True), (1, 2, "", None, C, False),
-                (3, 3, "测试地点", SH, C, True), (4, 4, "", None, C, False)]),
-        (0.86, [(0, 0, "环境温湿度", SH, C, True), (1, 2, "温度：____℃\n湿度：____%", None, C, False),
-                (3, 3, "指标要求", SH, C, True), (4, 4, "垂直越障高度/腿长≥50%", None, C, False)]),
-        (0.84, [(0, 0, "测试设备", SH, C, True), (1, 2, "钢卷尺", None, C, False),
-                (3, 3, "测试对象", SH, C, True), (4, 4, "高机动多足底盘\n原理样机", None, C, False)]),
-        (0.96, [(0, 0, "实测腿长$H_{\\text{腿}}$（mm）", SH, C, True),
-                (1, 2, "标称260，实测：____", None, C, False),
-                (3, 3, "目标最低台阶高度\n$H_0=0.5H_{\\text{腿}}$（mm）", SH, C, True),
-                (4, 4, "______", None, C, False)]),
+    # --- 附表4 (6-col grid summing to 14.66; 3.90cm 最终结果 single-line + ZERO orphans!) ---
+    build_unified_form(doc, "附表4 最大垂直越障高度/腿长测试记录表", [3.26, 2.50, 1.40, 0.86, 3.20, 3.44], [
+        (0.80, [(0, 0, "测试日期", SH, C, True), (1, 3, "", None, C, False),
+                (4, 4, "测试地点", SH, C, True), (5, 5, "", None, C, False)]),
+        (0.86, [(0, 0, "环境温湿度", SH, C, True), (1, 3, "温度：____℃\n湿度：____%", None, C, False),
+                (4, 4, "指标要求", SH, C, True), (5, 5, "最大垂直越障\n高度/腿长50%", None, C, False)]),
+        (0.84, [(0, 0, "测试设备", SH, C, True), (1, 3, "钢卷尺", None, C, False),
+                (4, 4, "测试对象", SH, C, True), (5, 5, "高机动多足底盘\n原理样机", None, C, False)]),
+        (0.92, [(0, 0, "实测腿长$H_{\\text{腿}}$（mm）", SH, C, True),
+                (1, 3, "______", None, C, False),
+                (4, 4, "目标最低台阶高度\n$H_0=0.5H_{\\text{腿}}$（mm）", SH, C, True),
+                (5, 5, "______", None, C, False)]),
         (0.86, [(0, 0, "台阶测高点位", HD, C, True), (1, 1, "左侧$H_{\\text{左}}$", HD, C, True),
-                (2, 2, "中部$H_{\\text{中}}$", HD, C, True), (3, 3, "右侧$H_{\\text{右}}$", HD, C, True),
-                (4, 4, "实际台阶高度$H$\n（最小值，mm）", HD, C, True)]),
+                (2, 3, "中部$H_{\\text{中}}$", HD, C, True), (4, 4, "右侧$H_{\\text{右}}$", HD, C, True),
+                (5, 5, "实际台阶高度$H$\n（最小值，mm）", HD, C, True)]),
         (0.98, [(0, 0, "测量值（mm）", None, C, False), (1, 1, "", None, C, False),
-                (2, 2, "", None, C, False), (3, 3, "", None, C, False), (4, 4, "", None, C, False)]),
-        (0.80, [(0, 1, "越障观察项与测试次数", HD, C, True), (2, 2, "第1次", HD, C, True),
-                (3, 3, "第2次", HD, C, True), (4, 4, "第3次", HD, C, True)]),
-        (0.98, [(0, 1, "全部16套闭链腿足是否平稳落于台阶上表面", None, L, False),
-                (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "□ 是　□ 否", None, C, False)]),
-        (0.98, [(0, 1, "越障过程是否发生倾覆、卡滞或结构损伤", None, L, False),
-                (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "□ 是　□ 否", None, C, False)]),
-        (0.96, [(0, 0, "最终结果", SH, C, True), (1, 2, "台阶高度$H$：____mm；\n越障比$\\eta$：____%", None, C, False),
-                (3, 3, "达标情况", SH, C, True), (4, 4, "□ 合格　□ 不合格", None, C, False)]),
-        (0.88, [(0, 0, "记录人员", SH, C, True), (1, 2, "", None, C, False),
-                (3, 3, "核对人员", SH, C, True), (4, 4, "", None, C, False)]),
-        (1.65, [(0, 0, "备　注", SH, C, True), (1, 4, "", None, L, False)]),
+                (2, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
+        (0.80, [(0, 1, "越障观察项与测试次数", HD, C, True), (2, 3, "第1次", HD, C, True),
+                (4, 4, "第2次", HD, C, True), (5, 5, "第3次", HD, C, True)]),
+        (0.98, [(0, 1, "全部16套闭链腿足是否\n到达台阶上表面", None, L, False),
+                (2, 3, "□ 是　□ 否", None, C, False), (4, 4, "□ 是　□ 否", None, C, False), (5, 5, "□ 是　□ 否", None, C, False)]),
+        (0.92, [(0, 1, "越障过程是否发生倾覆", None, L, False),
+                (2, 3, "□ 是　□ 否", None, C, False), (4, 4, "□ 是　□ 否", None, C, False), (5, 5, "□ 是　□ 否", None, C, False)]),
+        (0.98, [(0, 0, "最终结果", SH, C, True), (1, 2, "台阶高度$H$：___mm；\n越障比$\\eta$：___%", None, C, False),
+                (3, 4, "达标情况（$\\eta\\ge 50\\%$且\n3次登阶无倾覆为合格）", SH, C, True), (5, 5, "□ 合格　□ 不合格", None, C, False)]),
+        (0.88, [(0, 0, "记录人员", SH, C, True), (1, 3, "", None, C, False),
+                (4, 4, "核对人员", SH, C, True), (5, 5, "", None, C, False)]),
+        (1.60, [(0, 0, "备　注", SH, C, True), (1, 5, "", None, L, False)]),
     ], base_fsz=10.5)
 
-    # --- 附表4 (4 cols summing to 14.66; clean 2-line temp/hum, no duplicate angle, 中部 synced!) ---
-    build_unified_form(doc, "附表4 纵坡爬坡角度测试记录表", [5.10, 3.00, 2.70, 3.86], [
+    # --- 附表5 (4 cols summing to 14.66; 2.66cm 温湿度 clean 2-line + 4.10cm 达标情况 100% MD parity!) ---
+    build_unified_form(doc, "附表5 最大爬坡角度测试记录表", [4.24, 2.66, 4.10, 3.66], [
         (0.80, [(0, 0, "测试日期", SH, C, True), (1, 1, "", None, C, False),
                 (2, 2, "测试地点", SH, C, True), (3, 3, "", None, C, False)]),
         (0.88, [(0, 0, "环境温湿度", SH, C, True), (1, 1, "温度：____℃\n湿度：____%", None, C, False),
-                (2, 2, "指标要求", SH, C, True), (3, 3, "纵坡爬坡角度≥35°", None, C, False)]),
+                (2, 2, "指标要求", SH, C, True), (3, 3, "最大爬坡角度35°", None, C, False)]),
         (0.84, [(0, 0, "测试设备", SH, C, True), (1, 1, "倾角仪", None, C, False),
                 (2, 2, "测试对象", SH, C, True), (3, 3, "高机动多足底盘\n原理样机", None, C, False)]),
         (0.80, [(0, 0, "纵坡测点位置（°）", HD, C, True), (1, 1, "左侧", HD, C, True),
@@ -1225,23 +1259,23 @@ def build_all_appendix_forms(doc: docx.Document):
         (0.90, [(0, 0, "实际纵坡角度$\\theta$\n（9点最小值，°）", SH, C, True), (1, 3, "", None, C, False)]),
         (0.80, [(0, 0, "爬坡观察项与测试次数", HD, C, True), (1, 1, "第1次", HD, C, True),
                 (2, 2, "第2次", HD, C, True), (3, 3, "第3次", HD, C, True)]),
-        (1.00, [(0, 0, "是否完整抵达坡顶平台且全部16套闭链腿足完全离开坡面", None, L, False),
+        (1.30, [(0, 0, "是否由坡底起点经坡面区域完整抵达坡顶平台且全部16套闭链腿足完全离开坡面区域", None, L, False),
                 (1, 1, "□ 是　□ 否", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False)]),
-        (0.92, [(0, 0, "攀爬过程是否发生倾覆或失控滑落", None, L, False),
+        (0.90, [(0, 0, "攀爬过程是否发生倾覆", None, L, False),
                 (1, 1, "□ 是　□ 否", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False)]),
-        (0.90, [(0, 0, "3次攀爬是否均完整登顶", SH, C, True), (1, 1, "□ 是　□ 否", None, C, False),
-                (2, 2, "达标情况", SH, C, True), (3, 3, "□ 合格　□ 不合格", None, C, False)]),
+        (0.94, [(0, 0, "3次攀爬是否均完整登顶", SH, C, True), (1, 1, "□ 是　□ 否", None, C, False),
+                (2, 2, "达标情况（$\\theta\\ge 35^\\circ$且\n3次登顶无倾覆为合格）", SH, C, True), (3, 3, "□ 合格　□ 不合格", None, C, False)]),
         (0.86, [(0, 0, "记录人员", SH, C, True), (1, 1, "", None, C, False),
                 (2, 2, "核对人员", SH, C, True), (3, 3, "", None, C, False)]),
-        (1.45, [(0, 0, "备　注", SH, C, True), (1, 3, "", None, L, False)]),
+        (1.40, [(0, 0, "备　注", SH, C, True), (1, 3, "", None, L, False)]),
     ], base_fsz=10.5)
 
-    # --- 附表5 (5 cols summing to 14.66; contract circular-zone criterion, unified 测试设备, zero orphans!) ---
-    build_unified_form(doc, "附表5 最小转弯半径测试记录表", [1.76, 1.70, 4.10, 3.10, 4.00], [
+    # --- 附表6 (5 cols summing to 14.66; 1.72cm 测试次数 + balanced 2-line headers + 100% MD parity!) ---
+    build_unified_form(doc, "附表6 最小转弯半径测试记录表", [1.72, 1.72, 3.96, 3.70, 3.56], [
         (0.78, [(0, 1, "测试日期", SH, C, True), (2, 2, "", None, C, False),
                 (3, 3, "测试地点", SH, C, True), (4, 4, "", None, C, False)]),
         (0.84, [(0, 1, "环境温湿度", SH, C, True), (2, 2, "温度：____℃\n湿度：____%", None, C, False),
-                (3, 3, "指标要求", SH, C, True), (4, 4, "最小转弯半径≤500mm", None, C, False)]),
+                (3, 3, "指标要求", SH, C, True), (4, 4, "最小转弯半径\n不大于500mm", None, C, False)]),
         (0.84, [(0, 1, "测试设备", SH, C, True), (2, 2, "钢卷尺", None, C, False),
                 (3, 3, "测试对象", SH, C, True), (4, 4, "高机动多足底盘\n原理样机", None, C, False)]),
         (0.96, [(0, 1, "外廓对角跨距$D_0$与\n外接圆半径$R_0$（mm）", SH, C, True),
@@ -1249,49 +1283,48 @@ def build_all_appendix_forms(doc: docx.Document):
                 (3, 3, "圆形测试区半径\n$R_{\\text{区}}=R_0+500$（mm）", SH, C, True),
                 (4, 4, "______", None, C, False)]),
         (0.86, [(0, 0, "转向方向", HD, C, True), (1, 1, "测试次数", HD, C, True),
-                (2, 2, "原地转向360°全程是否\n位于$R_{\\text{区}}$圆内", HD, C, True),
-                (3, 3, "是否发生倾覆或\n机构卡滞", HD, C, True),
+                (2, 2, "原地转向360°全程\n是否位于$R_{\\text{区}}$圆内", HD, C, True),
+                (3, 3, "是否发生倾覆", HD, C, True),
                 (4, 4, "过程观察与复核说明", HD, C, True)]),
-        (0.84, [(0, 0, "左转", None, C, False), (1, 1, "第1次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
-        (0.84, [(0, 0, "左转", None, C, False), (1, 1, "第2次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
-        (0.84, [(0, 0, "左转", None, C, False), (1, 1, "第3次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
-        (0.84, [(0, 0, "右转", None, C, False), (1, 1, "第1次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
-        (0.84, [(0, 0, "右转", None, C, False), (1, 1, "第2次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
-        (0.84, [(0, 0, "右转", None, C, False), (1, 1, "第3次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
+        (0.84, [(0, 0, "顺时针", None, C, False), (1, 1, "第1次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
+        (0.84, [(0, 0, "顺时针", None, C, False), (1, 1, "第2次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
+        (0.84, [(0, 0, "顺时针", None, C, False), (1, 1, "第3次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
+        (0.84, [(0, 0, "逆时针", None, C, False), (1, 1, "第1次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
+        (0.84, [(0, 0, "逆时针", None, C, False), (1, 1, "第2次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
+        (0.84, [(0, 0, "逆时针", None, C, False), (1, 1, "第3次", None, C, False), (2, 2, "□ 是　□ 否", None, C, False), (3, 3, "□ 是　□ 否", None, C, False), (4, 4, "", None, L, False)]),
         (0.96, [(0, 1, "6次转向综合核查", SH, C, True),
-                (2, 2, "□ 均在圆内无异常（$R_{\\min}\\le 500\\text{mm}$）\n□ 存在越界或异常", None, L, False),
-                (3, 3, "达标情况", SH, C, True), (4, 4, "□ 合格　□ 不合格", None, C, False)]),
+                (2, 2, "□ 均在$R_{\\text{区}}$圆内无倾覆\n□ 存在越界或倾覆", None, L, False),
+                (3, 3, "达标情况（6次均在\n圆内无倾覆为合格）", SH, C, True), (4, 4, "□ 合格　□ 不合格", None, C, False)]),
         (0.84, [(0, 1, "记录人员", SH, C, True), (2, 2, "", None, C, False),
                 (3, 3, "核对人员", SH, C, True), (4, 4, "", None, C, False)]),
         (1.35, [(0, 1, "备　注", SH, C, True), (2, 4, "", None, L, False)]),
     ], base_fsz=10.5)
 
-    # --- 附表6 (8 cols summing to 14.66; 100% synced with MD, zero phantom GPS/BMS, single formal run row!) ---
-    build_unified_form(doc, "附表6 连续续航时间与连续续航里程测试记录表", [1.46, 1.82, 1.82, 1.82, 1.82, 2.28, 1.82, 1.82], [
-        (0.80, [(0, 1, "测试日期", SH, C, True), (2, 3, "", None, C, False),
-                (4, 4, "测试地点", SH, C, True), (5, 7, "", None, C, False)]),
-        (0.86, [(0, 1, "环境温湿度", SH, C, True), (2, 3, "温度：____℃\n湿度：____%", None, C, False),
-                (4, 4, "指标要求", SH, C, True), (5, 7, "连续续航时间≥6h；\n连续续航里程≥40km", None, C, False)]),
-        (0.92, [(0, 1, "测试设备", SH, C, True), (2, 4, "计时器、数字万用表\n（模式B另配标定跑台计程装置）", None, L, False),
-                (5, 5, "测试对象", SH, C, True), (6, 7, "高机动多足底盘\n原理样机", None, C, False)]),
-        (1.26, [(0, 1, "测试模式与\n标定参数", SH, C, True),
-                (2, 4, "□ 铺装环形路（$L_{\\text{圈}}$：___km）\n□ 室内标准跑台", None, L, False),
-                (5, 5, "电池规格与\n终止条件", SH, C, True),
-                (6, 7, "电池规格：____\n□ 欠压保护停机\n□ 截止电压____V", None, L, False)]),
-        (1.06, [(0, 0, "测试\n项目", HD, C, True), (1, 1, "初始电压\n（V）", HD, C, True),
-                (2, 2, "开始时刻\n$\\tau_{\\text{start}}$（h）", HD, C, True), (3, 3, "结束时刻\n$\\tau_{\\text{end}}$（h）", HD, C, True),
-                (4, 4, "终止电压\n（V）", HD, C, True), (5, 5, "圈数$N$或\n跑台计程\n（km）", HD, C, True),
-                (6, 6, "续航时间\n$T$（h）", HD, C, True), (7, 7, "续航里程\n$S$（km）", HD, C, True)]),
-        (1.65, [(0, 0, "正式\n测试", None, C, False), (1, 1, "左：____\n右：____", None, L, False), (2, 2, "", None, C, False),
-                (3, 3, "", None, C, False), (4, 4, "左：____\n右：____", None, L, False), (5, 5, "", None, C, False),
-                (6, 6, "", None, C, False), (7, 7, "", None, C, False)]),
-        (0.94, [(0, 1, "实测续航时间\n$T$（h）", SH, C, True), (2, 3, "", None, C, False),
-                (4, 5, "实测续航里程\n$S$（km）", SH, C, True), (6, 7, "", None, C, False)]),
-        (0.92, [(0, 1, "续航时间达标情况", SH, C, True), (2, 3, "□ 合格　□ 不合格", None, C, False),
-                (4, 5, "续航里程达标情况", SH, C, True), (6, 7, "□ 合格　□ 不合格", None, C, False)]),
-        (0.92, [(0, 1, "记录人员", SH, C, True), (2, 3, "", None, C, False),
-                (4, 5, "核对人员", SH, C, True), (6, 7, "", None, C, False)]),
-        (2.55, [(0, 1, "备　注", SH, C, True), (2, 7, "", None, L, False)]),
+    # --- 附表7 (6 cols summing to 14.66; 2.46cm cols 0 & 3 fit 6-char labels on 1 line, zero orphans!) ---
+    build_unified_form(doc, "附表7 最大续航时间与最大续航里程测试记录表", [2.46, 2.44, 2.44, 2.46, 2.43, 2.43], [
+        (0.82, [(0, 0, "测试日期", SH, C, True), (1, 2, "", None, C, False),
+                (3, 3, "测试地点", SH, C, True), (4, 5, "", None, C, False)]),
+        (0.86, [(0, 0, "环境温湿度", SH, C, True), (1, 2, "温度：____℃\n湿度：____%", None, C, False),
+                (3, 3, "指标要求", SH, C, True), (4, 5, "最大续航时间6h；\n最大续航里程40km", None, C, False)]),
+        (0.86, [(0, 0, "测试设备", SH, C, True), (1, 2, "钢卷尺、计时器", None, C, False),
+                (3, 3, "测试对象", SH, C, True), (4, 5, "高机动多足底盘原理样机", None, C, False)]),
+        (1.16, [(0, 0, "测试路线与\n单圈里程", SH, C, True),
+                (1, 2, "平整环形测试路线\n实测单圈总里程$L_{\\text{圈}}$：___km", None, L, False),
+                (3, 3, "行进速度与\n终止条件", SH, C, True),
+                (4, 5, "速度：不低于7km/h\n终止：低电量无法继续行走", None, L, False)]),
+        (1.04, [(0, 0, "测试项目", HD, C, True),
+                (1, 1, "开始时刻\n$\\tau_{\\text{start}}$（h）", HD, C, True), (2, 2, "结束时刻\n$\\tau_{\\text{end}}$（h）", HD, C, True),
+                (3, 3, "完整圈数\n$N$（圈）", HD, C, True),
+                (4, 4, "续航时间\n$T$（h）", HD, C, True), (5, 5, "续航里程\n$S$（km）", HD, C, True)]),
+        (1.30, [(0, 0, "正式测试", None, C, False), (1, 1, "", None, C, False), (2, 2, "", None, C, False),
+                (3, 3, "", None, C, False), (4, 4, "", None, C, False), (5, 5, "", None, C, False)]),
+        (0.92, [(0, 0, "实测续航时间\n$T$（h）", SH, C, True), (1, 2, "", None, C, False),
+                (3, 3, "实测续航里程\n$S$（km）", SH, C, True), (4, 5, "", None, C, False)]),
+        (0.94, [(0, 0, "续航时间达标\n（$T\\ge 6\\text{h}$）", SH, C, True), (1, 2, "□ 合格　□ 不合格", None, C, False),
+                (3, 3, "续航里程达标\n（$S\\ge 40\\text{km}$）", SH, C, True), (4, 5, "□ 合格　□ 不合格", None, C, False)]),
+        (0.88, [(0, 0, "记录人员", SH, C, True), (1, 2, "", None, C, False),
+                (3, 3, "核对人员", SH, C, True), (4, 5, "", None, C, False)]),
+        (2.40, [(0, 0, "备　注", SH, C, True), (1, 5, "", None, L, False)]),
     ], base_fsz=10.5)
 
 
@@ -1361,7 +1394,7 @@ def build_docx():
                                 line_pt=23.0, before_pt=0.0, after_pt=0.0)
                 add_rich_inline(p_intro, nxt_l, ea_font="仿宋", size_pt=14.0)
             build_all_appendix_forms(doc)
-            # Tiny 1pt trailing lock paragraph after 附表6 so page count never spills across printers
+            # Tiny 1pt trailing lock paragraph after 附表7 so page count never spills across printers
             p_end = doc.add_paragraph()
             set_para_format(p_end, align=WD_ALIGN_PARAGRAPH.LEFT, first_line_chars=0,
                             line_pt=1.0, before_pt=0.0, after_pt=0.0, widow_ctrl=False)
@@ -1519,9 +1552,9 @@ def build_docx():
 
         nxt = next_nonempty_line(lines, i)
         # Keep 2.2 items intact (title + 时间 + 地点 on the same page!)
-        is_2_2_keep = in_sec_2_2 and (bool(re.match(r"^[a-f]）", line)) or line.startswith("时间："))
+        is_2_2_keep = in_sec_2_2 and (bool(re.match(r"^[a-g]）", line)) or line.startswith("时间："))
         kn = (nxt == "$$") or bool(re.match(r"^表\d+-\d+\s+", nxt)) or is_2_2_keep
-        kt = in_sec_2_2 and bool(re.match(r"^[a-f]）", line))
+        kt = in_sec_2_2 and bool(re.match(r"^[a-g]）", line))
         p = doc.add_paragraph()
         set_para_format(p, align=WD_ALIGN_PARAGRAPH.JUSTIFY, first_line_chars=2,
                         line_pt=23.0, before_pt=6.0 if just_finished_table else 0.0, after_pt=0.0,
@@ -1532,7 +1565,7 @@ def build_docx():
 
     doc.save(str(TMP_DOCX))
     shutil.copy2(str(TMP_DOCX), str(FINAL_DOCX))
-    print(f"SAVED OK (R3): {FINAL_DOCX} ({FINAL_DOCX.stat().st_size:,} bytes)")
+    print(f"SAVED OK (20261224): {FINAL_DOCX} ({FINAL_DOCX.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

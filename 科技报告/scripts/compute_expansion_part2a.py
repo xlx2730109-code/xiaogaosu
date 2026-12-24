@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-OUT_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261223_tech_report\matlab_data")
+OUT_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261224_tech_report\matlab_data")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 SWEEP_DIR = Path(r"E:\HuanCun\Desktop\项目_小高速\样机指标\4、5_越障爬坡\step_sweep")
 
@@ -168,16 +168,20 @@ def build_test_uncertainty():
     df_spd.to_csv(OUT_DIR / "test_uncertainty_speed.csv", index=False)
 
     v_sweep = np.linspace(6.0, 32.0, 261)
-    dt_30 = 30.0 / (v_sweep / 3.6)
-    u_L30 = 0.010 / math.sqrt(3.0)
+    L_nom = 10.0  # 20261224 test outline: 10m single-pull measurement with DL9010B
+    dt_10 = L_nom / (v_sweep / 3.6)
+    u_L10 = (0.001 + 0.0003 * L_nom) / math.sqrt(3.0)  # a_L(10m) = 4.0 mm -> u_L = 2.309 mm
     df_v = pd.DataFrame({
         "v_kmh": v_sweep,
-        "U_30_manual_kmh": 2.0 * v_sweep * np.sqrt((u_L30 / 30.0) ** 2 + (u_t_manual / dt_30) ** 2),
-        "U_30_photo_kmh": 2.0 * v_sweep * np.sqrt((u_L30 / 30.0) ** 2 + (u_t_photo / dt_30) ** 2),
-        "U_30_hscam_kmh": 2.0 * v_sweep * np.sqrt((u_L30 / 30.0) ** 2 + (u_t_hscam / dt_30) ** 2),
+        "U_10_manual_kmh": 2.0 * v_sweep * np.sqrt((u_L10 / L_nom) ** 2 + (u_t_manual / dt_10) ** 2),
+        "U_10_photo_kmh": 2.0 * v_sweep * np.sqrt((u_L10 / L_nom) ** 2 + (u_t_photo / dt_10) ** 2),
+        "U_10_hscam_kmh": 2.0 * v_sweep * np.sqrt((u_L10 / L_nom) ** 2 + (u_t_hscam / dt_10) ** 2),
     })
     df_v.to_csv(OUT_DIR / "test_uncertainty_vs_speed.csv", index=False)
-    print(f"[4] test_uncertainty CSVs OK")
+    idx24_L = int(np.argmin(np.abs(L_arr - 10.0)))
+    idx24_v = int(np.argmin(np.abs(v_sweep - 24.0)))
+    print(f"[4] test_uncertainty CSVs OK (L=10m @ 24km/h: manual={df_spd.loc[idx24_L,'U_manual_kmh']:.3f} km/h [{df_spd.loc[idx24_L,'U_rel_manual_pct']:.2f}%], photo={df_spd.loc[idx24_L,'U_photo_kmh']:.3f} km/h [{df_spd.loc[idx24_L,'U_rel_photo_pct']:.2f}%], hscam={df_spd.loc[idx24_L,'U_hscam_kmh']:.4f} km/h [{df_spd.loc[idx24_L,'U_rel_hscam_pct']:.3f}%])")
+    print(f"    max@32km/h: manual={df_v['U_10_manual_kmh'].max():.3f}, photo={df_v['U_10_photo_kmh'].max():.3f}, hscam={df_v['U_10_hscam_kmh'].max():.4f} km/h | chk@24={df_v.loc[idx24_v,'U_10_manual_kmh']:.3f}")
 
 
 if __name__ == "__main__":

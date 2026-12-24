@@ -40,49 +40,49 @@
 
   <rect x="12.0" y="12.0" width="158.0" height="68.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
   <line x1="12.0" y1="34.0" x2="170.0" y2="34.0" stroke="#000000" stroke-width="0.85"/>
-  <text x="91.0" y="27.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">测前状态核查与标线</tspan></text>
+  <text x="91.0" y="27.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">测前核查与区段标记</tspan></text>
   <text x="91.0" y="51.5" text-anchor="middle" font-size="9.0"><tspan class="cn">确认完整工作状态与满电</tspan></text>
-  <text x="91.0" y="68.5" text-anchor="middle" font-size="9.0"><tspan class="cn">标定</tspan><tspan class="en">≥10m</tspan><tspan class="cn">直线行进区段</tspan></text>
+  <text x="91.0" y="68.5" text-anchor="middle" font-size="9.0"><tspan class="cn">测量标记</tspan><tspan class="en">≥10m</tspan><tspan class="cn">直线区段</tspan></text>
   <rect x="198.0" y="12.0" width="158.0" height="68.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
   <line x1="198.0" y1="34.0" x2="356.0" y2="34.0" stroke="#000000" stroke-width="0.85"/>
-  <text x="277.0" y="27.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">自重与配重载荷称重</tspan></text>
-  <text x="277.0" y="51.5" text-anchor="middle" font-size="9.0"><tspan class="cn">起吊去皮测底盘质量</tspan><tspan class="var">m</tspan><tspan class="subI" dy="2.0">i</tspan></text>
-  <text x="277.0" y="68.5" text-anchor="middle" font-size="9.0"><tspan class="cn">去皮测配重载荷</tspan><tspan class="var">M</tspan><tspan class="subI" dy="2.0">i</tspan><tspan class="en" dy="-2.0">≥50kg</tspan></text>
+  <text x="277.0" y="27.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">配重载荷称重（</tspan><tspan class="en" font-weight="bold">3</tspan><tspan class="cnB">次）</tspan></text>
+  <text x="277.0" y="51.5" text-anchor="middle" font-size="9.0"><tspan class="cn">电子秤测配重载荷</tspan><tspan class="var">M</tspan><tspan class="subI" dy="2.0">i</tspan><tspan class="en" dx="1.5" dy="-2.0">≥50kg</tspan></text>
+  <text x="277.0" y="68.5" text-anchor="middle" font-size="9.0"><tspan class="cn">重复</tspan><tspan class="en">3</tspan><tspan class="cn">次求算术均值</tspan><tspan class="var">M</tspan><tspan class="subE" dy="2.0">load</tspan></text>
   <rect x="384.0" y="12.0" width="158.0" height="68.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
   <line x1="384.0" y1="34.0" x2="542.0" y2="34.0" stroke="#000000" stroke-width="0.85"/>
-  <text x="463.0" y="27.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">均布加载与静置检查</tspan></text>
-  <text x="463.0" y="51.5" text-anchor="middle" font-size="9.0"><tspan class="cn">载荷均布固定于顶面承载区</tspan></text>
-  <text x="463.0" y="68.5" text-anchor="middle" font-size="9.0"><tspan class="cn">静置观察明显结构形变或倾覆</tspan></text>
+  <text x="463.0" y="27.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">均布加载与可靠固定</tspan></text>
+  <text x="463.0" y="51.5" text-anchor="middle" font-size="9.0"><tspan class="cn">配重载荷均布于顶面承载区</tspan></text>
+  <text x="463.0" y="68.5" text-anchor="middle" font-size="9.0"><tspan class="cn">使用固定装置可靠紧固</tspan></text>
   <rect x="12.0" y="134.0" width="158.0" height="68.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
   <line x1="12.0" y1="156.0" x2="170.0" y2="156.0" stroke="#000000" stroke-width="0.85"/>
-  <text x="91.0" y="149.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">双项合格判定</tspan></text>
-  <text x="91.0" y="173.5" text-anchor="middle" font-size="9.0"><tspan class="var">m</tspan><tspan class="en">≤40kg</tspan><tspan class="cn">且</tspan><tspan class="var">M</tspan><tspan class="subE" dy="2.0">load</tspan><tspan class="en" dy="-2.0">≥50kg</tspan></text>
-  <text x="91.0" y="190.5" text-anchor="middle" font-size="9.0"><tspan class="cn">无明显结构形变、倾覆、卡滞或损坏</tspan></text>
+  <text x="91.0" y="149.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">最大载重合格判定</tspan></text>
+  <text x="91.0" y="173.5" text-anchor="middle" font-size="9.0"><tspan class="var">M</tspan><tspan class="subI" dy="2.0">i</tspan><tspan class="cn" dy="-2.0">、</tspan><tspan class="var">M</tspan><tspan class="subE" dy="2.0">load</tspan><tspan class="en" dx="1.5" dy="-2.0">≥50kg</tspan><tspan class="cn">且</tspan><tspan class="en">3</tspan><tspan class="cn">次前行</tspan></text>
+  <text x="91.0" y="190.5" text-anchor="middle" font-size="9.0"><tspan class="cn">均无倾覆即合格</tspan></text>
   <rect x="198.0" y="134.0" width="158.0" height="68.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
   <line x1="198.0" y1="156.0" x2="356.0" y2="156.0" stroke="#000000" stroke-width="0.85"/>
-  <text x="277.0" y="149.2" text-anchor="middle" font-size="10.2"><tspan class="en" font-weight="bold">3</tspan><tspan class="cnB">轮数据汇总与均值计算</tspan></text>
-  <text x="277.0" y="173.5" text-anchor="middle" font-size="9.0"><tspan class="cn">汇总</tspan><tspan class="en">3</tspan><tspan class="cn">轮实测称量数据</tspan></text>
-  <text x="277.0" y="190.5" text-anchor="middle" font-size="9.0"><tspan class="cn">分别求</tspan><tspan class="var">m</tspan><tspan class="cn">与</tspan><tspan class="var">M</tspan><tspan class="subE" dy="2.0">load</tspan><tspan class="cn" dy="-2.0">算术平均值</tspan></text>
+  <text x="277.0" y="149.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">复位与</tspan><tspan class="en" font-weight="bold">3</tspan><tspan class="cnB">次汇总</tspan></text>
+  <text x="277.0" y="173.5" text-anchor="middle" font-size="9.0"><tspan class="cn">每次结束后复位至起点</tspan></text>
+  <text x="277.0" y="190.5" text-anchor="middle" font-size="9.0"><tspan class="cn">汇总</tspan><tspan class="en">3</tspan><tspan class="cn">次载重前行记录</tspan></text>
   <rect x="384.0" y="134.0" width="158.0" height="68.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
   <line x1="384.0" y1="156.0" x2="542.0" y2="156.0" stroke="#000000" stroke-width="0.85"/>
-  <text x="463.0" y="149.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">标定路面载重前行</tspan></text>
-  <text x="463.0" y="173.5" text-anchor="middle" font-size="9.0"><tspan class="cn">遥控沿标定路面直线前行</tspan><tspan class="en">≥10m</tspan></text>
-  <text x="463.0" y="190.5" text-anchor="middle" font-size="9.0"><tspan class="cn">观察形变、倾覆、机构卡滞或损坏</tspan></text>
-  <!-- Forward flow arrows -->
+  <text x="463.0" y="149.2" text-anchor="middle" font-size="10.2"><tspan class="cnB">标记区段载重前行</tspan></text>
+  <text x="463.0" y="173.5" text-anchor="middle" font-size="9.0"><tspan class="cn">遥控沿标记区段直线前行</tspan><tspan class="en">≥10m</tspan></text>
+  <text x="463.0" y="190.5" text-anchor="middle" font-size="9.0"><tspan class="cn">观察是否发生倾覆</tspan></text>
+  <!-- Forward flow arrows (3->4 shifted to x=494 so 5->4 loop has zero crossing!) -->
   <line x1="170.0" y1="46.0" x2="196.0" y2="46.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
   <line x1="356.0" y1="46.0" x2="382.0" y2="46.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
-  <line x1="463.0" y1="80.0" x2="463.0" y2="132.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
+  <line x1="494.0" y1="80.0" x2="494.0" y2="132.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
   <line x1="384.0" y1="168.0" x2="358.0" y2="168.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
-  <text x="370.0" y="162.0" text-anchor="middle" font-size="8.8">
-    <tspan class="cn">满</tspan><tspan class="en">3</tspan><tspan class="cn">轮</tspan>
-  </text>
   <line x1="198.0" y1="168.0" x2="172.0" y2="168.0" stroke="#000000" stroke-width="1.2" marker-end="url(#arrBlk)"/>
+  <text x="184.0" y="162.0" text-anchor="middle" font-size="8.6">
+    <tspan class="cn">满</tspan><tspan class="en">3</tspan><tspan class="cn">次</tspan>
+  </text>
 
-  <!-- Dashed 3-round loop arrow (box 4 -> box 2; wide gap so text has zero arrow overlap!) -->
-  <path d="M 438.0 134.0 L 438.0 107 L 277.0 107 L 277.0 82.0"
+  <!-- Dashed 3-run loop arrow (Box 5 -> Box 4 top-left; zero crossing with 3->4 at x=494!) -->
+  <path d="M 277.0 134.0 L 277.0 107.0 L 424.0 107.0 L 424.0 132.0"
         fill="none" stroke="#000000" stroke-width="1.05" stroke-dasharray="4.5,3" marker-end="url(#arrBlk)"/>
-  <text x="357.5" y="101" text-anchor="middle" font-size="8.6">
-    <tspan class="cn">未满</tspan><tspan class="en">3</tspan><tspan class="cn">轮：卸荷复查后重复称重与前行</tspan>
+  <text x="350.5" y="101.0" text-anchor="middle" font-size="8.6">
+    <tspan class="cn">未满</tspan><tspan class="en">3</tspan><tspan class="cn">次：复位后重复载重前行</tspan>
   </text>
 
 </svg>

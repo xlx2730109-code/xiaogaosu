@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pymupdf as fitz
 
-DOCX_PATH = Path(r"E:\HuanCun\Desktop\项目_小高速\科技报告\2026年度科技报告_第1章_高机动多足底盘_20261223.docx")
-TMP_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261223_tech_report")
+DOCX_PATH = Path(r"E:\HuanCun\Desktop\项目_小高速\科技报告\2026年度科技报告_第1章_高机动多足底盘_20261224.docx")
+TMP_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261224_tech_report")
 PDF_PATH = TMP_DIR / "tech_report_preview.pdf"
 PAGES_DIR = TMP_DIR / "pdf_pages"
 PAGES_DIR.mkdir(parents=True, exist_ok=True)

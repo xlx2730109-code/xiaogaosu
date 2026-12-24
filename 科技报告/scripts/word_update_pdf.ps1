@@ -1,6 +1,6 @@
 ﻿$OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
-$docxPath = "E:\HuanCun\Desktop\项目_小高速\科技报告\2026年度科技报告_第1章_高机动多足底盘_20261223.docx"
-$pdfPath  = "E:\HuanCun\AI_tmp\Gemini\tmp_20261223_tech_report\tech_report_preview.pdf"
+$docxPath = "E:\HuanCun\Desktop\项目_小高速\科技报告\2026年度科技报告_第1章_高机动多足底盘_20261224.docx"
+$pdfPath  = "E:\HuanCun\AI_tmp\Gemini\tmp_20261224_tech_report\tech_report_preview.pdf"
 
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false

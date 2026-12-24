@@ -5,9 +5,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 import pymupdf
 
-DOCX_PATH = Path(r"e:\HuanCun\Desktop\项目_小高速\大纲\面向高机动无人系统XXX技术研究_技术测试大纲_20261223.docx")
-PDF_PATH = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261223_outline_docx\outline_preview.pdf")
-PAGES_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261223_outline_docx\pdf_pages")
+DOCX_PATH = Path(r"e:\HuanCun\Desktop\项目_小高速\大纲\面向高机动无人系统XXX技术研究_技术测试大纲_20261224.docx")
+PDF_PATH = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261224_outline_docx\outline_preview.pdf")
+PAGES_DIR = Path(r"E:\HuanCun\AI_tmp\Gemini\tmp_20261224_outline_docx\pdf_pages")
 PAGES_DIR.mkdir(parents=True, exist_ok=True)
 for old in PAGES_DIR.glob("*.png"):
     old.unlink()
@@ -32,7 +32,7 @@ print(f"  Markdown '**' count: {all_text.count('**')}  (MUST BE 0)")
 print(f"  oMath count        : {omath_cnt}")
 print(f"  oMathPara count    : {omath_para_cnt}")
 print(f"  nary (∑) count     : {nary_cnt}")
-print(f"  Tables count       : {tbl_cnt} (1 cover + 7 main + 6 forms = 14)")
+print(f"  Tables count       : {tbl_cnt} (1 cover + 7 main + 2 signoff + 7 forms = 17)")
 print(f"  Yellow highlights  : {hl_cnt}")
 
 # 2. Render all PDF pages

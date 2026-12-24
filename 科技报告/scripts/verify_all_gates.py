@@ -17,7 +17,7 @@ for s in [
     "CMD: HELP | FIX <1100-1900> | FIX L|R <1100-1900> | STOP",
     "Usage: FIX <1100-1900> | FIX L|R <1100-1900>",
 ]:
-    assert s in md, f"MISSING VERBATIM C++ STRING: {s}"
+    assert s in re.sub(r'"\s*\n\s*"', "", md), f"MISSING VERBATIM C++ STRING: {s}"
 print("[OK] All 4 C++ verbatim strings verified!")
 
 # 2. Verify all Python code blocks pass ast.parse

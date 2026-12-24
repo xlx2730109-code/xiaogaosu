@@ -32,8 +32,8 @@ try {
     $pages = $doc.ComputeStatistics(2)  # wdStatisticPages = 2
     $doc.ExportAsFixedFormat($OutPdfPath, 17)
     Write-Output "WORD_COM_OK: Pages=$pages PDF=$OutPdfPath"
-    $doc.Close($false)
+    $doc.Close()
 } finally {
-    $word.Quit($false)
+    $word.Quit()
     [System.Runtime.InteropServices.Marshal]::ReleaseComObject($word) | Out-Null
 }

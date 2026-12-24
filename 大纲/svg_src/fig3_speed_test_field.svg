@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="146.60mm" height="47.10mm" viewBox="0 0 554 178">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="146.60mm" height="47.63mm" viewBox="0 0 554 180">
 
   <defs>
     <pattern id="hatch45" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -36,7 +36,7 @@
     .subI { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 72%; }
   </style>
 
-  <rect x="0" y="0" width="554" height="178" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="554" height="180" fill="#FFFFFF"/>
 
   <!-- Ground hatch & road surface -->
   <rect x="16.0" y="122.0" width="522.0" height="10" fill="url(#hatchGround)"/>
@@ -51,13 +51,13 @@
   <line x1="178.0" y1="52" x2="178.0" y2="122.0" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,3"/>
   <line x1="412.0" y1="52" x2="412.0" y2="122.0" stroke="#000000" stroke-width="1.15" stroke-dasharray="5,3"/>
 
-  <!-- GB/T top dimension line: L = 30m -->
+  <!-- GB/T top dimension line: L = 10m -->
   <line x1="178.0" y1="32" x2="178.0" y2="49" stroke="#000000" stroke-width="1.0"/>
   <line x1="412.0" y1="32" x2="412.0" y2="49" stroke="#000000" stroke-width="1.0"/>
   <line x1="180.0" y1="41" x2="410.0" y2="41" stroke="#000000" stroke-width="1.15" marker-start="url(#arrRed)" marker-end="url(#arrRed)"/>
-  <rect x="236" y="31" width="118" height="16" fill="#FFFFFF"/>
-  <text x="295" y="44" text-anchor="middle" font-size="10.8">
-    <tspan class="redV">L</tspan><tspan class="redE">=30m</tspan><tspan class="redC" font-size="9.6">（钢卷尺标定）</tspan>
+  <rect x="235" y="31" width="116" height="16" fill="#FFFFFF"/>
+  <text x="297" y="44" text-anchor="middle" font-size="10.8">
+    <tspan class="redV">L</tspan><tspan class="redE">=10m</tspan><tspan class="redC" font-size="9.6">（钢卷尺测量）</tspan>
   </text>
 
   <!-- REAL SolidWorks Side-View CAD in acceleration zone -->
@@ -68,9 +68,9 @@
   <line x1="186" y1="92" x2="404" y2="92" stroke="#000000" stroke-width="1.45" marker-end="url(#arrBlue)"/>
   <text x="295" y="84" text-anchor="middle" font-size="10.2" class="bluC">最大速度指令直线通过</text>
   <line x1="422" y1="92" x2="520" y2="92" stroke="#444444" stroke-width="1.1" stroke-dasharray="4,2.5" marker-end="url(#arrThinBlk)"/>
-  <text x="472" y="84" text-anchor="middle" font-size="9.5" class="cn">平稳减速停机</text>
+  <text x="475" y="84" text-anchor="middle" font-size="9.5" class="cn">安全减速停机</text>
 
-  <!-- Start / End timing callout arrows below road (261115 Fig.18 clarity) -->
+  <!-- Start / End timing callout arrows below road -->
   <line x1="178.0" y1="154" x2="178.0" y2="136" stroke="#000000" stroke-width="1.1" marker-end="url(#arrThinBlk)"/>
   <text x="178.0" y="169" text-anchor="middle" font-size="10.2">
     <tspan class="cn">起点标线（记</tspan><tspan class="var">t</tspan><tspan class="subE" dy="2.5">start,</tspan><tspan class="subI">i</tspan><tspan class="cn" dy="-2.5">）</tspan>
